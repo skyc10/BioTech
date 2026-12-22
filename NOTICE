@@ -1,0 +1,27 @@
+BioTech · Infinite Evolution
+SPDX-License-Identifier: GPL-3.0-or-later
+
+BioTech's original Java source code and its original build logic are free
+software. You may redistribute and/or modify them under the terms of the
+GNU General Public License as published by the Free Software Foundation,
+either version 3 of the License, or (at your option) any later version.
+
+BioTech is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY, without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See LICENSE for the complete GNU GPL version 3.
+
+This grant applies to the project's own code. It does not relicense other
+authors' work, logos, artwork, translations, narrative or design documents.
+The code license does not grant rights to the game or third-party mods.
+
+The build is based on GT New Horizons' ExampleMod1.7.10. Its MIT notice is
+in gradle/credits/ExampleMod-LICENSE. Gradle Wrapper files are provided
+under Apache-2.0. See gradle/credits/Apache-2.0.txt and Gradle-NOTICE.
+
+The game environment supplies Minecraft, Forge and mod libraries separately.
+BioTech uses APIs from GT5-Unofficial, GTNHLib, StructureLib, ModularUI2
+and NotEnoughItems, among others. These projects have their own licensing
+and attribution requirements. See dependencies.gradle for build coordinates.
+The GNU LGPL v3 text is provided in gradle/credits/LGPL-3.0.txt. In the
+installed mod the code license and mod notices are under META-INF/biotech.
+No third-party game binaries or license exceptions are granted here.

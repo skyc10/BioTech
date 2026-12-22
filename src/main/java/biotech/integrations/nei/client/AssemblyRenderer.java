@@ -1,0 +1,105 @@
+package biotech.integrations.nei.client;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+import net.minecraft.block.Block;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderBlocks;
+import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.client.renderer.texture.TextureMap;
+import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemStack;
+
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL12;
+
+import biotech.presentation.AssemblyCamera;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
+/** Stock inventory models only. No world, placed tile, ticking machine, display lists or framebuffer owned here. */
+@SideOnly(Side.CLIENT)
+final class AssemblyRenderer {
+
+    private final RenderBlocks renderer = new RenderBlocks();
+    private final List<Integer> order = new ArrayList<>();
+    private List<ItemStack> pieces;
+
+    void prepare(List<ItemStack> samples, AssemblyCamera camera) {
+        pieces = samples;
+        order.clear();
+        for (int i = 0; i < samples.size(); i++) order.add(i);
+        order.sort(Comparator.comparingDouble(camera::depth));
+    }
+
+    void draw(int[][] cells, AssemblyCamera camera, int x, int y, double yaw, double pitch, int selected) {
+        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
+        GL11.glPushMatrix();
+        try {
+            GL11.glEnable(GL11.GL_DEPTH_TEST);
+            GL11.glDepthFunc(GL11.GL_LEQUAL);
+            GL11.glDepthMask(true);
+            GL11.glEnable(GL11.GL_TEXTURE_2D);
+            GL11.glEnable(GL11.GL_ALPHA_TEST);
+            GL11.glAlphaFunc(GL11.GL_GREATER, 0.01F);
+            GL11.glEnable(GL11.GL_BLEND);
+            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            GL11.glDisable(GL12.GL_RESCALE_NORMAL);
+            GL11.glEnable(GL11.GL_NORMALIZE);
+            RenderHelper.enableGUIStandardItemLighting();
+            Minecraft.getMinecraft()
+                .getTextureManager()
+                .bindTexture(TextureMap.locationBlocksTexture);
+
+            // Compress only depth to keep a long, edge-on row in front of the panel and behind NEI's tooltips.
+            GL11.glTranslated(x, y, 100);
+            GL11.glScaled(camera.scale, -camera.scale, Math.min(9, camera.scale));
+            GL11.glRotated(pitch, 1, 0, 0);
+            GL11.glRotated(yaw, 0, 1, 0);
+            GL11.glTranslated(-camera.centerX, -camera.centerY, -camera.centerZ);
+            for (int index : order) {
+                ItemStack stack = pieces.get(index);
+                Block block = Block.getBlockFromItem(stack.getItem());
+                if (block == null || block == Blocks.air) throw new IllegalArgumentException("Expected a block model");
+                int[] cell = cells[index];
+                GL11.glPushMatrix();
+                try {
+                    GL11.glTranslated(cell[0], cell[1], cell[2]);
+                    GL11.glColor4f(1, 1, 1, 1);
+                    renderer.renderBlockAsItem(block, stack.getItemDamage(), 1);
+                } finally {
+                    GL11.glPopMatrix();
+                }
+            }
+            if (selected >= 0) outline(cells[selected]);
+        } finally {
+            GL11.glPopMatrix();
+            GL11.glPopAttrib();
+        }
+    }
+
+    private void outline(int[] p) {
+        GL11.glTranslated(p[0], p[1], p[2]);
+        GL11.glDisable(GL11.GL_LIGHTING);
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        GL11.glDisable(GL11.GL_DEPTH_TEST);
+        GL11.glLineWidth(1.5F);
+        GL11.glColor4f(1, 0.86F, 0.38F, 1);
+        GL11.glBegin(GL11.GL_LINES);
+        for (int i = 0; i < 8; i++) {
+            for (int mask = 1; mask <= 4; mask <<= 1) {
+                if ((i & mask) == 0) {
+                    corner(i);
+                    corner(i | mask);
+                }
+            }
+        }
+        GL11.glEnd();
+    }
+
+    private void corner(int bits) {
+        GL11.glVertex3f((bits & 1) - 0.5F, ((bits >> 1) & 1) - 0.5F, ((bits >> 2) & 1) - 0.5F);
+    }
+}

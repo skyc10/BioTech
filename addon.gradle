@@ -1,0 +1,5 @@
+apply from: "gradle/biotech-licenses.gradle"
+tasks.register("coreCheck", Exec) {
+    commandLine(new File(System.getProperty("java.home"), "bin/java"), "tools/CoreCheck.java")
+}
+tasks.named("check") { dependsOn("coreCheck") }

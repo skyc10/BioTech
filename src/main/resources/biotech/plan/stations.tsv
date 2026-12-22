@@ -1,0 +1,100 @@
+# Physical bank, metadata, stable local key, suggested tier, icon, commission, Chinese, English, task, task (English)
+seed	0	seed_atlas	ULV	seed	-	种子图鉴台	Seed Atlas	登记种子和首次收获	Record a seed and its first harvest
+seed	1	sprout_pot	LV	seed	-	初始之种培养盆	First Seed Planter	用首批实际收获开启图鉴试用	Unlock a trial with a recorded harvest
+seed	2	nameplate_bench	LV	gear	-	机械铭牌台	Nameplate Bench	查询本队筛选机的登记时间与有效工作	Check registration and verified work on a team sifter
+seed	3	eve_habitat	LV	eye	-	EVE 栖息室	EVE Habitat	查看设备手册与团队进度	View the equipment manual and team progress
+seed	4	nursery	MV	leaf	-	分组育苗床	Seed Nursery	按品种、属性、基质和环境分组	Group crops by traits, substrate and environment
+seed	5	life_index	MV	eye	-	生命图鉴馆	Life Index	查看本队作物的登记与首收进度	Review seed registration and first harvests for your team
+seed	6	museum	MV	gear	-	机械博物馆	Machine Museum	展示本队筛选机的迁移与装配记录	View moves and current fitting of a team sifter
+green	0	eden	HV	leaf	-	伊甸园	Eden	空手收获东侧成熟的四株同种作物	Harvest four mature crops of one kind to the east with an empty hand
+green	1	hanging_gardens	HV	seed	-	巴比伦空中花园	Hanging Gardens	分层收获东侧一至两台伊甸园的成熟作物	Harvest one or two vertically stacked Eden beds to the east
+green	2	mendel_lab	HV	eye	-	孟德尔研究所	Mendel Institute	核对下方 HV 种子复制机的图鉴与耗材	Check seed records and supplies at the HV generator below
+green	3	digester	HV	drop	-	万物消化者	Biomass Digester	保留指定库存，用余粮生产堆肥和生物质	Reserve stock and feed surplus into compost and biomass production
+green	4	solar_field	HV	sun	-	光合花田	Photosynthetic Field	查看南侧伊甸园的光照、湿度和成熟度	Check light, moisture and maturity in Eden to the south
+green	5	living_distiller	EV	drop	-	仿生分馏囊	Living Distiller	给原机定量供油并独立收料	Meter oil to a GT distillery and collect its selected cut
+green	6	mineral_gills	EV	mesh	-	矿物过滤鳃	Mineral Gills	按随身铂盐和叶片估算捕蝇草的批次与用电	Estimate sifting orders and energy from carried salt and leaves
+green	7	naquadah_vine	EV	leaf	-	硅岩富集藤	Naquadah Vine	给东侧 EV 高压釜配碱粉和富液	Feed caustic dust and rich solution to the EV autoclave to the east
+green	8	nesting_desk	EV	gear	-	筑巢台	Nesting Desk	核算补料差额，签收或回看工地验收单	Check material shortfalls and sign or review site receipts
+green	9	resonance_root	EV	energy	-	共鸣根须	Resonance Root	限制额外用电的输入上限	Limit additional power draw
+industry	0	metal_garden	IV	leaf	-	贵金属共生花园	Precious Metal Garden	分别配置主产、副产和回用去向	Set routes for products, returns and byproducts
+industry	1	synapse	IV	mesh	-	神经突触	Neural Synapse	按已确认订单给北台或南台整批送料	Send a complete load to the north or south sorter's confirmed order
+industry	2	neuro_cad	IV	eye	-	神经蓝图台	NeuroCAD	预览差异，只复制空闲换季阀的设置	Compare and copy settings between idle season valves
+industry	3	living_refinery	IV	drop	-	活体炼油厂	Living Refinery	按库存缺口选择已解锁配方	Choose unlocked routes by stock deficit
+industry	4	sunflower_array	IV	sun	A01	向日葵列阵	Sunflower Array	用露天镜面给伊甸园下方的能源仓充电	Charge the hatch under Eden with sunlit mirrors
+industry	5	amber_sea	IV	gear	A06	琥珀海	Amber Sea	按需装配捕蝇草玻璃与幕墙	Feed flytrap glass and curtain wall orders
+industry	6	coral_reef	IV	mesh	C02	百工珊瑚礁	Artisan Reef	按两台装配机的耗时与存电分派四批换帆支架	Divide four batches of sail supports by assembler speed and stored power
+industry	7	platinum_colony	LuV	leaf	-	铂族生态群落	Platinum Colony	保留循环启动量并返还多余物料	Reserve startup stock and return surplus
+industry	8	living_assembler	LuV	gear	-	生物组装机	Living Assembler	给 LuV 装配机配机械方块用料	Feed LuV machine hull kits to a LuV assembler
+industry	9	world_tree	LuV	leaf	-	世界树	World Tree	留足自用库存，将余粮和原木送入指定总线	Keep a reserve and send surplus crops and logs to designated buses
+industry	10	tidal_lung	LuV	energy	A02	潮汐之肺	Tidal Lung	区分离线舱与在线电量并保留三成余电	Check online storage and hold a 30% reserve
+industry	11	lunar_cathedral	LuV	moon	A04	月下大教堂	Lunar Cathedral	按月相给已首收的伊甸园田地补种	Sow proven Eden crops by moon phase
+industry	12	echo_theatre	LuV	eye	A11	回声剧场	Echo Theatre	预演在制捕蝇草订单断供后的剩余工时	Compare powered and unpowered runs of a live Flytrap order
+industry	13	sky_medusa	LuV	mesh	C01	浮海灯母	Sky Medusa	按仓内实料排普通单与急件，逐批交给珊瑚礁	Queue ordinary and urgent stock for the reef one load at a time
+industry	14	lunar_chamber	LuV	moon	-	行星生态舱	Planetary Chamber	在家园复产一至四套已研究的月矿果	Grow one to four lots of researched moonfruit at home
+industry	15	resonance_hub	LuV	energy	-	生命共鸣中枢	Resonance Hub	按有据余电和工位功率决定倍率	Allocate measured surplus within station limits
+swarm	0	swarm_dispatcher	ZPM	mesh	-	蜂群调度器	Swarm Dispatcher	预约铂件工位，每套 192 EU	Book platinum kits for 192 EU each
+swarm	1	parts_line	ZPM	gear	-	仿生部件装配线	Biomimetic Parts Line	按 ZPM 首件复配同款外壳或机械方块	Restock ZPM casings or hulls from a matching sample
+swarm	2	neural_etcher	ZPM	mesh	-	神经刻蚀机	Neural Etcher	按晶体芯片样品为洁净激光刻蚀机供料	Feed a clean laser engraver from a crystal chip sample
+swarm	3	colored_window	ZPM	eye	A05	万象彩窗	Prismatic Window	比较缺料并收取装配机成品	Compare shortages and collect finished materials
+swarm	4	city_tree	ZPM	leaf	A09	栖城巨木	Canopy City	分两枝收获南北空中花园的成熟田地	Harvest ripe beds from the north and south Hanging Gardens
+swarm	5	echo_conch	ZPM	drop	C03	回声海螺宫	Echo Conch	拨出一副换帆支架，留下下一副	Release one set of sail supports and keep the next in reserve
+swarm	6	platinum_devourer	UV	leaf	-	铂族吞噬花	Platinum Devourer	整单交收铂件和边料，每套 768 EU	Deliver parts and trim for 768 EU per kit
+swarm	7	mechanical_hive	UV	mesh	-	机械母巢	Mechanical Hive	按优先级给两座分拣台独立备料	Stage independent loads for two sorters by priority
+swarm	8	gaia_minerals	UV	mesh	-	盖亚矿物阵列	Gaia Mineral Array	分发五次浸出所得的两种粉与两股溶液	Route both dusts and both fluids from five leaching runs
+swarm	9	parasite_nest	UV	seed	-	硅岩寄生巢	Naquadah Nest	从西侧高压釜整批收污泥和 P507	Collect sludge and P507 from the western autoclave
+swarm	10	spine_foundry	UV	gear	A07	脊柱铸造厂	Spinal Foundry	批量备齐框架、花茎和肋梁	Stage frames, stems and ribs in batches
+swarm	11	twin_pearls	UV	moon	C04	双生珍珠贝	Twin Pearls	左右帆与支架成套打包或拆回原件	Pack both sails and supports as one kit or unpack its parts
+swarm	12	neural_matrix	UV	mesh	-	神经组装矩阵	Neural Assembly Matrix	按电路实物样板分配真实装配用料	Stage circuit assembly inputs from a physical sample
+swarm	13	all_seeing_eye	UV	eye	-	全知之眼	All-Seeing Eye	核对两座已授权分拣台的实时状态	Inspect the live state of two authorized sorters
+swarm	14	clean_pool	LuV	drop	-	独立净化池	Independent Purification Basin	从库存供应已制成的三级或四级纯水	Supply existing grade 3 or 4 purified water from storage
+swarm	15	world_kidney	ZPM	mesh	-	世界之肾	World Kidney	为纯水库存保底，分配可用余量	Reserve purified water and distribute the surplus
+planet	0	planet_array	UHV	moon	-	行星生态阵列	Planetary Array	按参照矿机和已研究资源限制吞吐	Limit output using measured reference rates
+planet	1	home_core	UHV	seed	-	归巢核心	Homing Core	登记个人回程点，查家园方位与下一步备料	Mark your way home and check supplies for your next step
+planet	2	gaia_cradle	UHV	leaf	-	盖亚生命摇篮	Gaia Cradle	用已收录的作物与源质制备补种材料	Use proven crops and essence for replanting stock
+planet	3	leviathan_dock	UHV	ship	C05	鲸落船坞	Whalefall Dock	在岸上泊位整套换帆，原样退回旧件	Swap complete sail kits at a shore berth and return the old kit intact
+planet	4	leviathan_heart	UHV	energy	-	利维坦之心	Leviathan Heart	接独立 IV 支路，短时提至四倍	Pulse one flytrap up to 4x on a separate IV hatch
+planet	5	golden_realm	UEV	sun	-	黄金之国	Golden Realm	先取得目标贵金属再研究稳定复产	Require first acquisition before repeat supply
+planet	6	corona_fall	UEV	sun	A03	日冕鲸落	Corona Fall	选择果实发电或材料回收	Choose stellar fruit for power or recovery
+planet	7	sky_ring	UEV	eye	A10	环天回廊	Sky Gallery	核对八处实景并提交预演	Check eight local sectors and request rehearsal
+planet	8	tidal_gate	UEV	ship	C06	潮汐星门	Tidal Freight Gate	按潮次整批转运星帆检修套件	Ship intact refit kits on a local tide
+planet	9	black_ocean	UEV	drop	-	黑色海洋	Black Ocean	按目标库存排石化工序	Schedule petrochemical steps by target stock
+planet	10	world_devourer	UEV	mesh	-	世界吞噬者	World Devourer	把活化产物整批分到三条总线	Split a complete activation lot across three buses
+planet	11	abyss_stomach	UEV	seed	-	深渊之胃	Abyssal Stomach	收热锭并向化反供硫酸锌与氢	Collect hot ingots and feed zinc sulfate and hydrogen to the reactor
+genesis	0	star_loom	UIV	mesh	A08	织星机	Star Loom	分配首段星帆和方舟整帆	Allocate the first sail section and the full ark sail
+genesis	1	starlit_garden	UIV	moon	-	群星庭院	Starlit Garden	优先给余电最少的星位充电	Charge the star with the least stored energy
+genesis	2	dyson_tree	UIV	sun	-	戴森树	Dyson Tree	分配有限镜面和恒星果实	Allocate finite mirrors and stellar fruit
+genesis	3	myriad_brain	UMV	eye	A12	万灯之脑	Myriad Brain	按工区核对最后一次真实交付	Trace the last verified delivery in each district
+genesis	4	time_garden	UMV	energy	-	时间花园	Time Garden	联动两台捕蝇草，逐台付费最高八倍	Pulse two flytraps up to 8x with separate metering
+genesis	5	cognition_sea	UMV	mesh	-	神经计算星海	Neural Computing Sea	付费调电，先保备用仓	Pay to route local power to the reserve first
+genesis	6	akashic_record	UMV	eye	-	阿卡夏记录	Akashic Record	查阅本队家园档案与后期签收记录	Inspect your home archive and late-stage delivery records
+genesis	7	life_ark	UXV	ship	-	生命方舟	Ark of Life	先预演再点火，保留当前家园	Rehearse ignition and retain the current home
+genesis	8	genesis_engine	UXV	sun	-	创世纪引擎	Genesis Engine	核对万灯之脑的点火与黑启动预算	Check ignition and black-start reserves at the Myriad Brain
+genesis	9	cosmic_dish	MAX	seed	-	宇宙培养皿	Cosmic Culture Dish	按实际投入推进文明，终局后可继续	Advance a civilization with paid work and keep playing
+orbital	0	world_serpent	-	ship	B01	世界蛇·耶梦加得	Jormungandr	为黑启动物资预留应急通道	Reserve an emergency cargo route
+orbital	1	babel_vine	-	leaf	B02	巴别通天藤	Babel Vine	检查已解锁的地面运输资格	Require existing transport access
+orbital	2	stellar_ranch	-	ship	B03	星海牧场	Stellar Pasture	确认最后一只远征鲸归港	Recall the last expedition whale
+orbital	3	thousand_eyes	-	eye	B04	千眼观测者	Watcher	盲区没有实时库存读数	Mark unobserved stock as unknown
+orbital	4	eternal_corona	-	sun	B05	永恒花冠	Eternal Corona	扣除由双塔承担的点火负载	Account for the towers' share of ignition
+orbital	5	cosmic_womb	-	seed	B06	宇宙子宫	Cosmic Womb	保存目的地星图与文明种子	Store the destination chart and civilization seed
+tidal	0	district_port	EV	energy	T03	支气管·厂区端口	District Port	登记潮汐背板，检查端口或停机	Register a tidal backplane, inspect its limit or stop it
+tidal	1	black_start	EV	energy	T04	余息·黑启动匣	Black-Start Box	手动启停独立黑启动供电	Control a separate emergency power circuit
+tidal	2	storage_chamber	EV	energy	T05	肺泡·储能舱	Storage Chamber	切换已登记的储能舱与充放模式	Select a registered chamber and set its operating mode
+tidal	3	dual_chamber	IV	energy	T06	肺门·双室样机	Twin Chamber	每二十笔成功放电轮换已登记的两舱	Alternate registered chambers after 20 successful discharges
+tidal	4	classic_towers	LuV	energy	T07	经典双塔	Classic Towers	比对塔壳用量，按差额分发建材	Compare tower shells and move matching building supplies
+tidal	5	flytrap_guide	EV	leaf	T02	捕蝇草结构对照	Flytrap Layout	仅作投影定位，生产请用铂金捕蝇草控制器	Layout marker only, use the Platinum Flytrap controller to produce
+corridor	0	root_tile	EV	mesh	-	根须地砖	Root Tile	按手中样品数量从西仓搬到东仓	Move one sample-sized lot from west to east
+corridor	1	bud_wall	EV	seed	-	花苞仓壁	Bud Wall	从西仓给分拣台独立备一批原料	Stage one complete batch at the sorter from the western bus
+corridor	2	honey_membrane	EV	drop	-	分蜜隔膜	Honey Membrane	向两侧交付分拣成品，留足回流金粒	Deliver sorted outputs to two buses and preserve the return nugget
+corridor	3	ring_window	EV	eye	-	年轮窗	Growth Ring Window	空手查看下方分拣台的进度、备料与堵塞	Check progress, staged inputs and blockages at the sorter below
+corridor	4	season_valve	IV	energy	-	换季阀	Season Valve	切换单批与双批供料，先退清旧批余料	Return unused stock before switching between single and double loads
+corridor	5	tool_wall	IV	gear	-	蜂房工装墙	Tool Wall	把一枚实体锭模交给北台或南台	Move one physical ingot mold between two sorting benches
+corridor	6	graft_beam	LuV	leaf	-	嫁接梁	Graft Beam	从西侧装配机向东侧海螺宫补齐四个钨钢框架	Restock the Echo Conch east of the beam from the western assembler
+corridor	7	molting_wall	ZPM	gear	-	蜕壳墙	Molting Wall	清空工段并校验备件和退料空间	Check an idle segment, parts and return space
+corridor	8	worker_nest	EV	gear	-	工蜂分件巢	Worker Nest	向空闲北东仓分件，南仓留给急件	Split parts between free north and east buses. Keep the south lane for rush jobs
+corridor	9	prism_bench	EV	mesh	-	棱镜校准台	Prism Bench	合并两仓同规格晶体或玻璃，按批交付	Combine matching crystals or glass from two buses into one lot
+corridor	10	graft_bed	HV	leaf	-	嫁接苗床	Grafting Bed	同种留四份，再向两条支路分苗	Keep four starters, then seed two branches with the surplus
+corridor	11	tide_wharf	IV	ship	-	潮池驳站	Tidepool Wharf	满船交付，到期可交一趟散货	Ship a full load, or one partial load after the deadline
+corridor	12	watch_eye	IV	eye	-	微型观测眼	Watchful Eye	优先查看本区块内本人的临期船单	Check your most urgent shipments in this chunk
+corridor	13	district_sign	EV	mesh	-	街区铭牌	District Plaque	查看本人在共用仓完成的两站交接	Read your hand-off between two stations at a shared bus
+corridor	14	flower_rack	EV	leaf	-	花床接驳架	Flower Rack	把已交付的精制铂盐分给留样仓和回收仓	Split delivered refined platinum salt into samples and recovery stock
+corridor	15	return_gallery	LuV	drop	-	循环花廊	Return Gallery	接回群落盐酸，为搅拌机准备一批王水	Route acid from the colony to a mixer for one batch of aqua regia

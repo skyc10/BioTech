@@ -4,17 +4,21 @@
 
 **给旧机器留个位置。** 在 GT New Horizons 里种下第一粒小麦，给用过的筛选机刻上铭牌。等工厂升到 EV，把它装进一株五层高的铂金捕蝇草，让它继续参与生产。
 
-**[下载 0.2.0-preview.1](https://github.com/skyc10/BioTech/releases/download/v0.2.0-preview.1/BioTech-0.2.0-preview.1.zip)**　·　[安装与上手](INSTALL.md)　·　[版本说明与校验值](https://github.com/skyc10/BioTech/releases/tag/v0.2.0-preview.1)
+**[下载 0.2.0-preview.2](https://github.com/skyc10/BioTech/releases/download/v0.2.0-preview.2/BioTech-0.2.0-preview.2.zip)**　·　[安装与上手](INSTALL.md)　·　[版本说明与校验值](https://github.com/skyc10/BioTech/releases/tag/v0.2.0-preview.2)
 
 适用 **GTNH 2.9.3** 和 **Minecraft 1.7.10**。这是独立开发的非官方附属模组。请用整合包副本和新存档试用，解压后只把 JAR 放进 `mods`。联机双方需要同一版本。
 
-## 从一粒种子开始
+## 从哪儿开工？
 
-- **ULV · 种子图鉴台**　用纸、书、小麦种子和橡木台阶做出第一张台子。手持种子右键登记，再把这粒种子带到田里。
-- **LV · 初始之种培养盆**　把小麦种在盆的正东侧。成熟后空手右键培养盆，亲自捡起小麦，记录第一次收获。
-- **EV · 铂金捕蝇草**　用 34 个框架、9 块玻璃、4 节花茎、1 个主控和 5 个 GT 仓口搭出一台 5 × 5 × 5 的活体机器。已到 EV 的玩家可以直接从这里开始。
+| 你的工厂 | 先做什么 | 在游戏里查 |
+| --- | --- | --- |
+| 刚开荒 | 用两粒小麦种子、一本书、一张纸和三块橡木台阶做种子图鉴台。另备两粒，一粒做 LV 培养盆，一粒右键登记后播种。 | `/biobook path` 查团队下一步 |
+| 已到 EV | 备齐捕蝇草的框架、玻璃、花茎、主控和五个仓口。在地面标出主控的位置，再逐层搭建。 | `/biobill plan set T02` 查备料，`/biobill run EV` 查第一单 |
+| 有 ZPM 蜂群调度器 | 留下调度器和三个仓口，向南扩建 UV 吞噬花。只需添吞噬花、UV 能源仓和一条 LV 输出总线。 | `/biobill plan add swarm` 只算新增件 |
 
-在游戏中输入 `/biobook` 或右键 **EVE 栖息室**，可以翻阅 15 个阶段的设备手册并查看团队进度。第 5 页附捕蝇草的五层装配图。
+**想知道手里的方块能做什么？** 在 NEI 悬停物品，默认按 **R** 查配方、**U** 查用途。打开工序页的「路线」，顺着原料和产物找下一台设备。需要在世界里对照时，点「放样」，回到世界后在 30 秒内对准地板按用途键。
+
+举个例子，准星指向地板输入 `/biolayout T02 south above`，上方一格就是捕蝇草主控，正面朝南。输入 `/biolayout layer 0` 从底层搭起，`/biolayout next` 查看下一处缺件或错位。输入 `/biolayout off` 收起线框。放样只在本机显示，成型与生产由服务端判定。
 
 ## 一片叶能省多少时间？
 
@@ -27,27 +31,52 @@
 
 每批少用 **6 秒和 14,400 EU**。精制铂盐粉沿用原配方的随机判定，供叶不会提高掉率。缺电时保留进度，输出塞满时留住待交付的物品。
 
-## 预览版开放范围
+## 这个版本可以玩到哪里？
 
-你可以试做设备、给旧机登记履历，也可以用 **13 组配色、115 种建筑方块** 扩建厂房。89 种项目方块中有 28 种提供制作配方，其余 61 种标为「规划台」。装饰定位块不能替代真实仓口。
+- 设备手册覆盖 ULV 到 MAX 的 15 个阶段。输入 `/biobook` 翻阅，`/biobook path en` 打开英文引导。部分阶段仍在扩充。
+- 22 套装配图可在世界中对位，六种扩建支持扣除已有设备。清单按旧厂已搭好来计算，请先核对位置和朝向。
+- 可用 115 种建筑方块给厂房配色。装饰定位块不能替代 GT 仓口。
+- 部分工位支持短时值守，输入 `/biowatch` 查看。值守补仓后，有些工位仍需用木棍向原机送料。
 
-设备手册以简体中文为主。剧情、相册和通信内容未随本版开放。真人客户端操作、多人联机和长期存档兼容性仍待验证。
+这是预览版。客户端操作、多人联机、完整生存流程和长期存档兼容性仍待玩家验证。请保留备份，遇到问题可以在 [Issues](https://github.com/skyc10/BioTech/issues) 留下版本、最短复现步骤和已遮住个人信息的截图。
 
-<details>
-<summary>未来想建的三座工厂</summary>
+## English
 
-以下是远期构想，本版尚未开放这些巨构的完整生产玩法。
+BioTech is an unofficial addon for GT New Horizons 2.9.3 on Minecraft 1.7.10. Catalogue your first crop, put an old sifter back to work and feed Platina leaves to a living platinum recovery line. [Download the player ZIP](https://github.com/skyc10/BioTech/releases/download/v0.2.0-preview.2/BioTech-0.2.0-preview.2.zip) and follow the [installation guide](INSTALL.md#quick-install). Use a fresh world and keep your regular saves backed up.
 
-| 巨构 | 想让玩家做的事 |
-| --- | --- |
-| 世界树 | 一层层搭出树冠，让每条枝干承担独立的农业订单。 |
-| 潮汐之肺 | 把白天的发电余量存起来，在夜间为重要订单供电。看水位就知道还能撑多久。 |
-| 群星庭院 | 带回行星档案，在家园种植外星资源。调整头顶的星图，安排下一班生产。 |
+Enter `/biobook path en` to see your team's next goal. In NEI, press **R** for recipes or **U** for uses. Aim at a floor block and enter `/biolayout T02 south above` to preview a south-facing flytrap. Use `/biolayout off` to hide the overlay.
 
-</details>
+[同版可构建源码 · Corresponding source ZIP](https://github.com/skyc10/BioTech/releases/download/v0.2.0-preview.2/BioTech-0.2.0-preview.2-source.zip)
 
-如果你遇到问题，欢迎在 [Issues](https://github.com/skyc10/BioTech/issues) 留下版本、最短复现步骤和已遮住个人信息的截图。也欢迎聊聊你最舍不得拆掉的那台机器。
+## 构建 · Build
 
----
+使用 JDK 25 运行 Gradle。第一次构建需下载工具链和依赖。在根目录执行以下命令，生成 Java 8 字节码。
 
-**English** · BioTech is an unofficial addon for GT New Horizons 2.9.3. Catalogue your first crop, put an old sifter back to work and feed Platina leaves to a living platinum recovery line. [Download the preview ZIP](https://github.com/skyc10/BioTech/releases/download/v0.2.0-preview.1/BioTech-0.2.0-preview.1.zip) and follow the [installation guide](INSTALL.md#quick-install). The in-game handbook is primarily in Chinese. Use a fresh world and keep your regular saves backed up.
+Use JDK 25 as the Gradle JVM. Allow the wrapper and GTNHGradle to resolve the pinned toolchains and dependencies on first use. Run from this directory. The compiled mod targets Java 8 bytecode.
+
+**Windows PowerShell**
+
+```powershell
+$env:VERSION = '0.2.0-preview.2'
+.\gradlew.bat --max-workers=4 build
+```
+
+**Linux**
+
+```sh
+VERSION=0.2.0-preview.2 ./gradlew --max-workers=4 build
+```
+
+Run `java tools/CoreCheck.java` with JDK 17 or 25 for the included independent batch and geometry tests. Source layout follows `src/main/java/biotech`. Game-independent rules live in `core`, display data in `presentation`, and portable layouts in `content/plan`. GTNH bindings, concrete materials and optional integrations are separate. Default game content is in `src/main/resources`.
+
+## 安装 · Installation
+
+关闭游戏，备份存档和配置。在独立 GTNH 2.9.3 实例的 mods 目录中只装一份 `build/libs/biotech-0.2.0-preview.2.jar`。多人游戏两端须使用相同版本。建议新建世界。不要装开发包或源码包。
+
+Install only the regular reobfuscated JAR named above in a separate GTNH 2.9.3 instance. Use the same version on both sides. Start with a new world. Obtain Minecraft and the modpack separately.
+
+## 许可 · Licensing
+
+BioTech 自有代码采用 [GPL-3.0-or-later](LICENSE)。构建样板及外部依赖保留各自的许可。详见 [NOTICE](NOTICE)。
+
+BioTech's original code is provided under the GNU GPL version 3 or later, without warranty. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [third-party notices](gradle/credits).

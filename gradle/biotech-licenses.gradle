@@ -1,0 +1,7 @@
+tasks.withType(Jar).configureEach {
+    if (name in ["jar", "sourcesJar", "devJar"]) {
+        from(["LICENSE", "NOTICE", "gradle/credits/LGPL-3.0.txt", "gradle/credits/ExampleMod-LICENSE"]) {
+            into "META-INF/biotech"
+        }
+    }
+}

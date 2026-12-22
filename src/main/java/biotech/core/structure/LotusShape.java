@@ -7,16 +7,26 @@ import java.util.List;
 /** Horizontal offsets from the bench, with both machine fronts facing south. */
 public enum LotusShape {
 
-    FURNACE(-2),
-    HOT_BUS(-1),
-    BENCH(0),
-    COOLING_INLET(1),
-    FREEZER(2),
-    COLD_BUS(3);
+    FURNACE(-2, Front.SOUTH),
+    HOT_BUS(-1, Front.EAST),
+    BENCH(0, Front.ANY),
+    COOLING_INLET(1, Front.WEST),
+    FREEZER(2, Front.SOUTH),
+    COLD_BUS(3, Front.SOUTH);
+
+    public enum Front {
+        ANY,
+        SOUTH,
+        EAST,
+        WEST
+    }
+
+    public final Front front;
 
     public final int dx;
 
-    LotusShape(int dx) {
+    LotusShape(int dx, Front front) {
+        this.front = front;
         this.dx = dx;
     }
 

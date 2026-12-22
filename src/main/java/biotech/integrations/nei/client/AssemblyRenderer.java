@@ -1,5 +1,6 @@
 package biotech.integrations.nei.client;
 
+import java.nio.DoubleBuffer;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -12,6 +13,7 @@ import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 
+import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
@@ -24,6 +26,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 final class AssemblyRenderer {
 
     private final RenderBlocks renderer = new RenderBlocks();
+    private final DoubleBuffer plane = BufferUtils.createDoubleBuffer(4);
     private final List<Integer> order = new ArrayList<>();
     private List<ItemStack> pieces;
 
@@ -53,9 +56,14 @@ final class AssemblyRenderer {
                 .getTextureManager()
                 .bindTexture(TextureMap.locationBlocksTexture);
 
-            // Compress only depth to keep a long, edge-on row in front of the panel and behind NEI's tooltips.
+            // Clip in recipe coordinates so GUI scaling and NEI's own scrolling/scissor still apply.
             GL11.glTranslated(x, y, 100);
-            GL11.glScaled(camera.scale, -camera.scale, Math.min(9, camera.scale));
+            clip(GL11.GL_CLIP_PLANE0, 1, 0, AssemblyPanel.MODEL_WIDTH / 2);
+            clip(GL11.GL_CLIP_PLANE1, -1, 0, AssemblyPanel.MODEL_WIDTH / 2);
+            clip(GL11.GL_CLIP_PLANE2, 0, 1, AssemblyPanel.MODEL_HEIGHT / 2);
+            clip(GL11.GL_CLIP_PLANE3, 0, -1, AssemblyPanel.MODEL_HEIGHT / 2);
+            GL11.glTranslated(camera.zoom.x, camera.zoom.y, 0);
+            GL11.glScaled(camera.scale, -camera.scale, camera.depthScale);
             GL11.glRotated(pitch, 1, 0, 0);
             GL11.glRotated(yaw, 0, 1, 0);
             GL11.glTranslated(-camera.centerX, -camera.centerY, -camera.centerZ);
@@ -80,6 +88,17 @@ final class AssemblyRenderer {
         }
     }
 
+    private void clip(int id, int x, int y, int distance) {
+        plane.clear();
+        plane.put(x)
+            .put(y)
+            .put(0)
+            .put(distance);
+        plane.flip();
+        GL11.glClipPlane(id, plane);
+        GL11.glEnable(id);
+    }
+
     private void outline(int[] p) {
         GL11.glTranslated(p[0], p[1], p[2]);
         GL11.glDisable(GL11.GL_LIGHTING);
@@ -88,15 +107,18 @@ final class AssemblyRenderer {
         GL11.glLineWidth(1.5F);
         GL11.glColor4f(1, 0.86F, 0.38F, 1);
         GL11.glBegin(GL11.GL_LINES);
-        for (int i = 0; i < 8; i++) {
-            for (int mask = 1; mask <= 4; mask <<= 1) {
-                if ((i & mask) == 0) {
-                    corner(i);
-                    corner(i | mask);
+        try {
+            for (int i = 0; i < 8; i++) {
+                for (int mask = 1; mask <= 4; mask <<= 1) {
+                    if ((i & mask) == 0) {
+                        corner(i);
+                        corner(i | mask);
+                    }
                 }
             }
+        } finally {
+            GL11.glEnd();
         }
-        GL11.glEnd();
     }
 
     private void corner(int bits) {

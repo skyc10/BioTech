@@ -32,6 +32,7 @@ public final class LotusRecipes {
 
     public static final String KEY = "twin_lotus";
     public static final String LAB = "biotech:chimera_laboratory";
+    public static final int HEAT = 5000, PLATE_TICKS = 3600, DUST_TICKS = 35000, FREEZE_TICKS = 200;
     private static final String ID = "biotech:lotus/atomic_separation_catalyst";
     private static final String DUST_ID = "biotech:lotus/atomic_separation_catalyst_dust";
     private static final String HOT = "biotech:hot_atomic_separation_catalyst";
@@ -106,9 +107,9 @@ public final class LotusRecipes {
                 blastFurnaceRecipes,
                 TierEU.HV,
                 TierEU.RECIPE_HV,
-                3600,
+                PLATE_TICKS,
                 -1,
-                5000).in("orundum_plate", GGMaterial.orundum.get(plate, 2))
+                HEAT).in("orundum_plate", GGMaterial.orundum.get(plate, 2))
                     .in("raw_atomic_separation_catalyst", ItemRefer.Raw_Atomic_Separation_Catalyst.get(4))
                     .in("molten_plutonium", Materials.Plutonium.getMolten(144))
                     .out("hot_atomic_separation_catalyst", hot)
@@ -139,9 +140,9 @@ public final class LotusRecipes {
                 blastFurnaceRecipes,
                 TierEU.MV,
                 TierEU.RECIPE_MV,
-                35000,
+                DUST_TICKS,
                 1,
-                5000).in("atomic_separation_catalyst_dust", GGMaterial.atomicSeparationCatalyst.get(dust, 1))
+                HEAT).in("atomic_separation_catalyst_dust", GGMaterial.atomicSeparationCatalyst.get(dust, 1))
                     .out("hot_atomic_separation_catalyst", hot)
                     .match();
             ItemStack circuit = blast.mInputs[1];
@@ -158,10 +159,14 @@ public final class LotusRecipes {
 
     private static Contract pair(String id, ItemStack hot, GTRecipe blast, Step furnace) {
         requireDirect(blast.getClass(), blast.mAltFluidInputs);
-        GTRecipe cool = new RecipeContract("lotus_freeze", vacuumFreezerRecipes, TierEU.LuV, TierEU.RECIPE_LuV, 200)
-            .in("hot_atomic_separation_catalyst", hot)
-            .out("atomic_separation_catalyst", GGMaterial.atomicSeparationCatalyst.get(ingot, 1))
-            .match();
+        GTRecipe cool = new RecipeContract(
+            "lotus_freeze",
+            vacuumFreezerRecipes,
+            TierEU.LuV,
+            TierEU.RECIPE_LuV,
+            FREEZE_TICKS).in("hot_atomic_separation_catalyst", hot)
+                .out("atomic_separation_catalyst", GGMaterial.atomicSeparationCatalyst.get(ingot, 1))
+                .match();
         requireDirect(cool.getClass(), cool.mAltFluidInputs);
         if (blast.mHidden || cool.mHidden
             || blast.isNBTSensitive

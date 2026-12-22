@@ -113,17 +113,14 @@ public final class SwarmRecipes {
             ItemStack rod = turn.getOutput(0);
             ItemStack trim = turn.getOutput(1);
             if (plate.isItemEqual(rod) || plate.isItemEqual(trim) || rod.isItemEqual(trim)) {
-                return new Kit("platinum/alias", null, null, null);
+                return new Kit("platinum/alias");
             }
-            return new Kit(null, total(plate, kits), total(rod, kits), total(trim, kits));
+            return new Kit(press, turn, total(plate, kits), total(rod, kits), total(trim, kits));
         } catch (RuntimeException | LinkageError failure) {
             return new Kit(
                 failure instanceof IllegalArgumentException && failure.getMessage() != null ? failure.getMessage()
                     : "lookup/" + failure.getClass()
-                        .getSimpleName(),
-                null,
-                null,
-                null);
+                        .getSimpleName());
         }
     }
 
@@ -138,12 +135,24 @@ public final class SwarmRecipes {
 
         public final String error;
         public final ItemStack plate, rod, trim;
+        /** One GT cycle on each physical machine, independent of the number of kits being delivered. */
+        public final int pressPower, pressTicks, turnPower, turnTicks;
 
-        private Kit(String error, ItemStack plate, ItemStack rod, ItemStack trim) {
+        private Kit(String error) {
             this.error = error;
+            plate = rod = trim = null;
+            pressPower = pressTicks = turnPower = turnTicks = 0;
+        }
+
+        private Kit(GTRecipe press, GTRecipe turn, ItemStack plate, ItemStack rod, ItemStack trim) {
+            error = null;
             this.plate = plate;
             this.rod = rod;
             this.trim = trim;
+            pressPower = press.mEUt;
+            pressTicks = press.mDuration;
+            turnPower = turn.mEUt;
+            turnTicks = turn.mDuration;
         }
     }
 }

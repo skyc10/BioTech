@@ -72,7 +72,7 @@ final class FreightPages {
                 .inputs(FreightRecipes.parts(dock))
                 .inputs(book.fluid(Materials.SolderingAlloy.getMolten(FreightRecipes.SOLDER)))
                 .outputs(FreightRecipes.pair(gate))
-                .line("cost", TierEU.RECIPE_UEV, FreightRecipes.TICKS)
+                .assemblyCost("cost", TierEU.RECIPE_UEV, FreightRecipes.TICKS)
                 .line("parts", FreightRecipes.SELECTOR, FreightRecipes.SOLDER)
                 .line("pair")
                 .line("spare")

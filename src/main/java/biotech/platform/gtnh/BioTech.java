@@ -28,6 +28,7 @@ import biotech.platform.gtnh.bamboo.BambooStation;
 import biotech.platform.gtnh.bill.BillCommand;
 import biotech.platform.gtnh.client.FieldLabelOverlay;
 import biotech.platform.gtnh.client.MakeTooltips;
+import biotech.platform.gtnh.client.SpecialTooltip;
 import biotech.platform.gtnh.client.layout.LayoutSession;
 import biotech.platform.gtnh.construction.SiteBlock;
 import biotech.platform.gtnh.construction.SitePorts;
@@ -166,6 +167,7 @@ public final class BioTech {
 
     @SideOnly(Side.CLIENT)
     private static void addTooltips() {
+        SpecialTooltip.configure(balance.rules);
         MakeIndex products = MakeIndex.read();
         MinecraftForge.EVENT_BUS.register(new MakeTooltips(products));
         MinecraftForge.EVENT_BUS.register(new FieldLabelOverlay(products, Works.catalog()));

@@ -73,11 +73,11 @@ final class LotusPorts {
         this.owner = owner;
         chunk = tile.getWorldObj()
             .getChunkFromBlockCoords(tile.xCoord, tile.zCoord);
-        furnace = get(LotusShape.FURNACE, ForgeDirection.SOUTH, MTEElectricBlastFurnace.class);
-        freezer = get(LotusShape.FREEZER, ForgeDirection.SOUTH, MTEVacuumFreezer.class, buffer);
-        hot = get(LotusShape.HOT_BUS, ForgeDirection.EAST, MTEHatchOutputBus.class);
-        inlet = get(LotusShape.COOLING_INLET, ForgeDirection.WEST, MTEHatchInputBus.class);
-        cold = get(LotusShape.COLD_BUS, ForgeDirection.SOUTH, MTEHatchOutputBus.class);
+        furnace = get(LotusShape.FURNACE, MTEElectricBlastFurnace.class);
+        freezer = get(LotusShape.FREEZER, MTEVacuumFreezer.class, buffer);
+        hot = get(LotusShape.HOT_BUS, MTEHatchOutputBus.class);
+        inlet = get(LotusShape.COOLING_INLET, MTEHatchInputBus.class);
+        cold = get(LotusShape.COLD_BUS, MTEHatchOutputBus.class);
     }
 
     private boolean valid() {
@@ -136,13 +136,13 @@ final class LotusPorts {
             && base.getMetaTileEntity() == hatch;
     }
 
-    private <T> T get(LotusShape position, ForgeDirection facing, Class<T> type) {
-        return get(position, facing, type, false);
+    private <T> T get(LotusShape position, Class<T> type) {
+        return get(position, type, false);
     }
 
-    private <T> T get(LotusShape position, ForgeDirection facing, Class<T> type, boolean allowStoppedFreezer) {
+    private <T> T get(LotusShape position, Class<T> type, boolean allowStoppedFreezer) {
         BaseMetaTileEntity base = access(tile.xCoord + position.dx, tile.yCoord, tile.zCoord, allowStoppedFreezer);
-        if (base == null || base.getFrontFacing() != facing
+        if (base == null || base.getFrontFacing() != ForgeDirection.valueOf(position.front.name())
             || base.getMetaTileEntity()
                 .getClass() != type)
             return null;

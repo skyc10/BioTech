@@ -18,6 +18,7 @@ import org.apache.logging.log4j.LogManager;
 
 import biotech.core.batch.BatchRules;
 import biotech.platform.gtnh.Works;
+import biotech.presentation.ProcessCost;
 import gregtech.api.enums.ItemList;
 import gregtech.api.util.GTUtility;
 
@@ -69,6 +70,7 @@ public final class GuideBook {
         book.section("walkway", BambooBridgePages::add);
         book.section("ark", ArkPages::add);
         book.section("shifts", ShiftPages::add);
+        book.section("kits", KitPages::add);
         LogManager.getLogger("biotech")
             .info("Indexed {} field guide pages", book.pages.size());
         return book;
@@ -100,6 +102,12 @@ public final class GuideBook {
 
     public List<Page> recipes(ItemStack stack) {
         return Collections.unmodifiableList(results.lookup(stack));
+    }
+
+    /** Local diagrams only. A bus in another machine does not have a blueprint of its own. */
+    public boolean hasAssembly(ItemStack stack) {
+        for (Page page : machines.lookup(stack)) if (!page.model.isEmpty()) return true;
+        return false;
     }
 
     public boolean hasStation(ItemStack stack) {
@@ -183,6 +191,8 @@ public final class GuideBook {
 
         public final String id;
         public final Kind kind;
+        /** The GT cycle on a transfer page belongs to the receiving machine, never the handoff. */
+        public final ProcessCost cost;
         private final String titleKey;
         public final List<Text> lines;
         public final List<Place> layout, model;
@@ -196,6 +206,7 @@ public final class GuideBook {
             station = builder.machine.copy();
             circuit = ItemStack.copyItemStack(builder.circuit);
             kind = builder.kind;
+            cost = builder.cost;
             lines = Collections.unmodifiableList(new ArrayList<>(builder.lines));
             layout = Collections.unmodifiableList(new ArrayList<>(builder.layout));
             model = Collections.unmodifiableList(new ArrayList<>(builder.model));
@@ -253,6 +264,7 @@ public final class GuideBook {
         private final List<Place> layout = new ArrayList<>(), model = new ArrayList<>();
         private boolean localLayout;
         private Kind kind = Kind.PROCESS;
+        private ProcessCost cost;
         private int[] chances = new int[0];
 
         private Builder(String id, ItemStack machine) {
@@ -279,6 +291,31 @@ public final class GuideBook {
         Builder probabilities(int[] perTenThousand) {
             chances = perTenThousand.clone();
             return this;
+        }
+
+        Builder baseCost(String key, long power, int ticks) {
+            cost = ProcessCost.recipe(power, ticks);
+            return line(key, power, ticks);
+        }
+
+        Builder assemblyCost(String key, long power, int ticks) {
+            cost = ProcessCost.assembly(power, ticks);
+            return line(key, power, ticks);
+        }
+
+        Builder timeFirstCost(int ticks, long power) {
+            cost = ProcessCost.recipe(power, ticks);
+            return line("cost", ticks, power);
+        }
+
+        Builder totalCost(long power, int ticks) {
+            cost = ProcessCost.recipe(power, ticks);
+            return line("cost", power, ticks, cost.energy);
+        }
+
+        Builder sifterCost(long power, int ticks, int units) {
+            cost = ProcessCost.sifter(power, ticks, units, chances);
+            return line("power", power, ticks, cost.energy);
         }
 
         Builder circuit(int setting) {
@@ -336,6 +373,8 @@ public final class GuideBook {
 
         void end() {
             if (inputs.size() > 6 || outputs.size() > 9
+                || cost != null && (kind == Kind.OPERATION || outputs.isEmpty()
+                    || kind == Kind.TRANSFER && cost.basis != ProcessCost.Basis.RECIPE)
                 || !model.isEmpty() && (kind != Kind.OPERATION || !inputs.isEmpty()
                     || !outputs.isEmpty()
                     || circuit != null

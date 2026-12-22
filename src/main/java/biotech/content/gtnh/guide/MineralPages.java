@@ -116,7 +116,7 @@ final class MineralPages {
         if (reaction == null) return;
         ItemStack lcr = ItemList.Machine_Multi_LargeChemicalReactor.get(1);
         process(book, "minerals.leach", lcr, reaction).related(gaia, vine)
-            .line("power", reaction.mEUt, reaction.mDuration)
+            .baseCost("power", reaction.mEUt, reaction.mDuration)
             .line("stock")
             .line("return")
             .line("side")
@@ -141,7 +141,7 @@ final class MineralPages {
         if (recipe == null) return;
         ItemStack machine = FEED.stack();
         process(book, "minerals.precipitate", machine, recipe).related(vine, nest)
-            .line("power", recipe.mEUt, recipe.mDuration)
+            .baseCost("power", recipe.mEUt, recipe.mDuration)
             .line("speed")
             .line("slot")
             .line("solvent")
@@ -185,7 +185,7 @@ final class MineralPages {
         if (smelt != null) {
             process(book, "minerals.smelt", furnace, smelt).related(abyss, world)
                 .line("heat", MineralRecipes.HEAT)
-                .line("power", smelt.mEUt, smelt.mDuration)
+                .baseCost("power", smelt.mEUt, smelt.mDuration)
                 .line("hot")
                 .line("side")
                 .end();
@@ -193,7 +193,7 @@ final class MineralPages {
         if (recover == null) return;
         ItemStack reactor = REACTOR.stack();
         process(book, "minerals.recover", reactor, recover).related(abyss, gaia)
-            .line("power", recover.mEUt, recover.mDuration)
+            .baseCost("power", recover.mEUt, recover.mDuration)
             .line("twice", RECOVERIES)
             .line("zinc")
             .line("acid")

@@ -546,26 +546,8 @@ public final class Works extends Block {
                 lines.add(StatCollector.translateToLocal("biotech.project.unknown"));
                 return;
             }
-            if (!block.station) {
-                lines.add(StatCollector.translateToLocal("biotech.project.inert"));
-            } else {
-                String tier = part.era == null ? StatCollector.translateToLocal("biotech.project.tbd") : part.era.label;
-                lines.add(tier + " · " + StatCollector.translateToLocal("biotech.project." + part.name));
-                String hint = "biotech.project." + part.name + ".hint";
-                if ("seed_atlas".equals(part.name)) hint = "biotech.project.atlas";
-                else if ("metal_garden".equals(part.name) || "platinum_colony".equals(part.name))
-                    hint = "biotech.project.routing.hint";
-                else if ("star_loom".equals(part.name) || "dyson_tree".equals(part.name)
-                    || "myriad_brain".equals(part.name)
-                    || "life_ark".equals(part.name)
-                    || "cosmic_dish".equals(part.name)) hint = "biotech.project.ark.hint";
-                else if (ArkStation.supported(part.id)) hint = "biotech.project.berth.hint";
-                lines.add(
-                    StatCollector
-                        .translateToLocal(StatCollector.canTranslate(hint) ? hint : "biotech.project.console"));
-                if (WorkshopShifts.stations()
-                    .contains(part.name)) lines.add(StatCollector.translateToLocal("biotech.project.watch.hint"));
-            }
+            // The client tooltip listener owns working devices and materials. Saved markers stay inert.
+            if (part.marker()) lines.add(StatCollector.translateToLocal("biotech.label.legacy"));
             if (verbose) lines.add(part.id);
         }
     }

@@ -57,7 +57,7 @@ final class ShorePages {
                 pair(book.part("rib_medusa")),
                 solder(book, 4))
             .outputs(medusa)
-            .line("base", TierEU.RECIPE_LuV, 30 * SECONDS)
+            .assemblyCost("base", TierEU.RECIPE_LuV, 30 * SECONDS)
             .line("parts")
             .line("next")
             .line("recover")
@@ -96,7 +96,7 @@ final class ShorePages {
                 pair(book.part("rib_reef")),
                 solder(book, 4))
             .outputs(reef)
-            .line("base", TierEU.RECIPE_IV, 30 * SECONDS)
+            .assemblyCost("base", TierEU.RECIPE_IV, 30 * SECONDS)
             .line("parts")
             .line("next")
             .line("example")
@@ -129,7 +129,7 @@ final class ShorePages {
             .related(reef, beam)
             .related(assemblers())
             .line("circuit", ReefRecipes.SELECTOR)
-            .line("cost", GTUtility.calculateRecipeEU(Materials.TungstenSteel, 7), 3 * SECONDS + 4)
+            .assemblyCost("cost", GTUtility.calculateRecipeEU(Materials.TungstenSteel, 7), 3 * SECONDS + 4)
             .line("collect")
             .line("next")
             .end();
@@ -146,7 +146,7 @@ final class ShorePages {
                 frames(2),
                 solder(book, 4))
             .outputs(beam)
-            .line("base", TierEU.RECIPE_LuV, 20 * SECONDS)
+            .assemblyCost("base", TierEU.RECIPE_LuV, 20 * SECONDS)
             .line("parts")
             .line("next")
             .line("dedicated")
@@ -193,7 +193,7 @@ final class ShorePages {
                 frames(2),
                 solder(book, 6))
             .outputs(conch)
-            .line("base", TierEU.RECIPE_ZPM, 30 * SECONDS)
+            .assemblyCost("base", TierEU.RECIPE_ZPM, 30 * SECONDS)
             .line("parts")
             .line("next")
             .line("reserve")
@@ -230,7 +230,7 @@ final class ShorePages {
                 frames(2),
                 solder(book, 8))
             .outputs(pearls)
-            .line("base", TierEU.RECIPE_UV, 40 * SECONDS)
+            .assemblyCost("base", TierEU.RECIPE_UV, 40 * SECONDS)
             .line("parts")
             .line("next")
             .line("panels")
@@ -244,7 +244,7 @@ final class ShorePages {
             .inputs(foil, wire, solder(book, 1))
             .outputs(left)
             .related(pearls)
-            .line("base", TierEU.RECIPE_UV, 10 * SECONDS)
+            .assemblyCost("base", TierEU.RECIPE_UV, 10 * SECONDS)
             .line("parts")
             .line("next")
             .end();
@@ -253,7 +253,7 @@ final class ShorePages {
             .inputs(foil, wire, solder(book, 1))
             .outputs(right)
             .related(pearls)
-            .line("base", TierEU.RECIPE_UV, 10 * SECONDS)
+            .assemblyCost("base", TierEU.RECIPE_UV, 10 * SECONDS)
             .line("parts")
             .line("next")
             .end();
@@ -285,7 +285,7 @@ final class ShorePages {
                 ItemList.Sensor_UHV.get(1),
                 solder(book, 8))
             .outputs(dock)
-            .line("base", TierEU.RECIPE_UHV, 40 * SECONDS)
+            .assemblyCost("base", TierEU.RECIPE_UHV, 40 * SECONDS)
             .line("parts")
             .line("next")
             .line("names")

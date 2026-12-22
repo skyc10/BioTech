@@ -78,7 +78,7 @@ final class WaterPages {
                 .line("unit", route.grade, route.unit)
                 .line("hand")
                 .line("stick")
-                .line("work", route.power, route.ticks)
+                .baseCost("work", route.power, route.ticks)
                 .end();
         }
     }

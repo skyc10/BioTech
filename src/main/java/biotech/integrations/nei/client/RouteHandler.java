@@ -20,6 +20,7 @@ import biotech.content.gtnh.guide.GuideBook.Page;
 import biotech.content.gtnh.guide.GuideBook.Place;
 import biotech.content.gtnh.guide.GuideBook.Text;
 import biotech.platform.gtnh.Works;
+import biotech.presentation.ProcessCost;
 import codechicken.nei.PositionedStack;
 import codechicken.nei.recipe.GuiCraftingRecipe;
 import codechicken.nei.recipe.GuiRecipe;
@@ -135,6 +136,10 @@ public final class RouteHandler extends TemplateRecipeHandler {
         return StatCollector.translateToLocal("biotech.route.nei." + key);
     }
 
+    private static String detail(String key, Object... values) {
+        return StatCollector.translateToLocalFormatted("biotech.route.nei.cycle." + key, values);
+    }
+
     static String translate(Text text) {
         Object[] values = text.arguments();
         return values.length == 0 ? StatCollector.translateToLocal(text.key)
@@ -147,7 +152,8 @@ public final class RouteHandler extends TemplateRecipeHandler {
 
     @Override
     public List<String> getSearchText(int recipe) {
-        Page page = card(recipe).page;
+        Card card = card(recipe);
+        Page page = card.page;
         List<String> lines = new ArrayList<>();
         lines.add(StatCollector.translateToLocal(page.titleKey()));
         lines.add(
@@ -155,6 +161,8 @@ public final class RouteHandler extends TemplateRecipeHandler {
                 page.kind.name()
                     .toLowerCase(Locale.ROOT)));
         for (Text text : page.lines) lines.add(translate(text));
+        if (page.cost != null) lines.add(card.summary());
+        Collections.addAll(lines, card.chances);
         return lines;
     }
 
@@ -185,13 +193,16 @@ public final class RouteHandler extends TemplateRecipeHandler {
     @Override
     public List<String> handleTooltip(GuiRecipe<?> gui, List<String> tip, int recipe) {
         Point mouse = gui.getRecipeMousePosition(recipe);
+        Card card = card(recipe);
         if (tip.isEmpty() && onPath(mouse)) tip.add(PathHandler.label("open"));
-        if (tip.isEmpty() && card(recipe).onButton(mouse)) tip.add(label("open3d"));
+        if (tip.isEmpty() && card.onButton(mouse)) tip.add(label("open3d"));
+        if (tip.isEmpty() && card.onSummary(mouse)) card.describe(tip);
         return tip;
     }
 
     final class Card extends CachedRecipe {
 
+        static final int SUMMARY_HEIGHT = 14;
         final Page page;
         final List<PositionedStack> inputs = new ArrayList<>();
         final List<PositionedStack> results = new ArrayList<>();
@@ -207,8 +218,8 @@ public final class RouteHandler extends TemplateRecipeHandler {
             List<ItemStack> left = page.inputs();
             List<ItemStack> right = page.outputs();
             paired = !left.isEmpty() && !right.isEmpty();
-            rolled = !right.isEmpty() && page.chance(0) < PositionedStack.CHANCE_FULL;
-            chances = rolled ? chanceLabels(page, right.size()) : new String[0];
+            chances = chanceLabels(page, right.size());
+            rolled = chances.length != 0;
             PositionedStack station = slot(page.station(), 4, 3);
             references.add(station);
             List<ItemStack> links = page.links();
@@ -264,11 +275,46 @@ public final class RouteHandler extends TemplateRecipeHandler {
         }
 
         int height() {
+            return summaryTop() + (page.cost == null ? 0 : SUMMARY_HEIGHT);
+        }
+
+        int summaryTop() {
             return HEIGHT + padding + (footerRows == 0 ? 0 : 6 + footerRows * 18);
         }
 
+        boolean onSummary(Point mouse) {
+            return page.cost != null && mouse != null
+                && mouse.x >= 1
+                && mouse.x < WIDTH - 1
+                && mouse.y >= summaryTop()
+                && mouse.y < height() - 1;
+        }
+
+        private String basis() {
+            if (page.kind == Kind.TRANSFER) return "receiver";
+            return page.cost.basis.name()
+                .toLowerCase(Locale.ROOT);
+        }
+
+        String summary() {
+            ProcessCost cost = page.cost;
+            return detail(basis(), cost.seconds, cost.basis == ProcessCost.Basis.SIFTER ? cost.average : cost.energy);
+        }
+
+        private void describe(List<String> tip) {
+            ProcessCost cost = page.cost;
+            tip.add(label("cycle." + basis() + ".hint"));
+            tip.add(detail("energy", cost.power, cost.ticks, cost.energy));
+            tip.add(detail("time", cost.seconds));
+            if (cost.basis == ProcessCost.Basis.SIFTER) {
+                tip.add(detail("yield", cost.units, cost.average, cost.space));
+                tip.add(label("local"));
+            }
+        }
+
         boolean onButton(Point mouse) {
-            return !page.layout.isEmpty() && mouse.x >= 131
+            return mouse != null && !page.layout.isEmpty()
+                && mouse.x >= 131
                 && mouse.x < 161
                 && mouse.y >= 50 + padding / 2
                 && mouse.y < 65 + padding / 2;
@@ -286,8 +332,16 @@ public final class RouteHandler extends TemplateRecipeHandler {
                 if (output) {
                     int chance = page.chance(i);
                     positioned.setChance(chance);
-                    if (chance < PositionedStack.CHANCE_FULL) positioned
-                        .setTooltipProvider(item -> Collections.singletonList(percent(chance) + " · " + label("roll")));
+                    if (chance < PositionedStack.CHANCE_FULL) {
+                        positioned.setTooltipProvider(item -> {
+                            List<String> tip = new ArrayList<>();
+                            tip.add(percent(chance) + " · " + label("roll"));
+                            ProcessCost cost = page.cost;
+                            if (cost != null && cost.basis == ProcessCost.Basis.SIFTER)
+                                tip.add(detail("yield", cost.units, cost.average, cost.space));
+                            return tip;
+                        });
+                    }
                     if (page.kind == Kind.TRANSFER)
                         positioned.setTooltipProvider(item -> Collections.singletonList(label("retained")));
                 }
@@ -329,6 +383,9 @@ public final class RouteHandler extends TemplateRecipeHandler {
     }
 
     private static String[] chanceLabels(Page page, int count) {
+        int guaranteed = 0;
+        while (guaranteed < count && page.chance(guaranteed) == PositionedStack.CHANCE_FULL) guaranteed++;
+        if (guaranteed == count) return new String[0];
         List<String> groups = new ArrayList<>();
         int first = 0;
         while (first < count) {

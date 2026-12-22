@@ -178,7 +178,7 @@ final class WorkshopPages {
             .related(furnace)
             .line("heat")
             .line("gas", gas.name(), fluid.amount)
-            .line("cost", step.ticks, step.power)
+            .timeFirstCost(step.ticks, step.power)
             .line("out", recipe.harvest.whole.energy)
             .end();
     }
@@ -199,7 +199,7 @@ final class WorkshopPages {
             .related(cutter)
             .line("in")
             .line("water", fluid.amount, water == Water.THREE ? 3 : 4)
-            .line("cost", step.ticks, step.power)
+            .timeFirstCost(step.ticks, step.power)
             .line("out")
             .end();
     }
@@ -248,7 +248,7 @@ final class WorkshopPages {
                 .related(furnace)
                 .line("heat", plates.pair.minimumHeat)
                 .line("fluid", blast.mFluidInputs[0].amount)
-                .line("cost", blast.mDuration, blast.mEUt)
+                .timeFirstCost(blast.mDuration, blast.mEUt)
                 .line("out")
                 .end();
         }
@@ -261,7 +261,7 @@ final class WorkshopPages {
                 .related(furnace)
                 .line("heat", dust.pair.minimumHeat)
                 .line("select")
-                .line("cost", blast.mDuration, blast.mEUt)
+                .timeFirstCost(blast.mDuration, blast.mEUt)
                 .line("out")
                 .end();
         }
@@ -275,7 +275,7 @@ final class WorkshopPages {
             .related(freezer)
             .line("in")
             .line("empty")
-            .line("cost", cool.mDuration, cool.mEUt)
+            .timeFirstCost(cool.mDuration, cool.mEUt)
             .line("out")
             .end();
         book.page("works.direct", bench)

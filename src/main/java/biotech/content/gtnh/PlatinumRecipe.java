@@ -14,7 +14,12 @@ import gregtech.api.util.GTRecipe;
 /** Validates the GTNH 2.9.3 sifter contract. Never substitutes a recipe if the pack changes. */
 public final class PlatinumRecipe {
 
+    public static final int BASE_TICKS = 600;
     private static final int[] CHANCES = { 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1500 };
+
+    public static int rollsPerUnit() {
+        return CHANCES.length;
+    }
 
     public final String error;
     public final ItemStack input, output;
@@ -75,7 +80,7 @@ public final class PlatinumRecipe {
                     .isEmpty()) {
                 return new PlatinumRecipe("Unsupported platinum salt recipe conditions");
             }
-            if (found.mDuration != 600 || found.mEUt != TierEU.RECIPE_LV) {
+            if (found.mDuration != BASE_TICKS || found.mEUt != TierEU.RECIPE_LV) {
                 return new PlatinumRecipe("Unexpected platinum salt duration or power");
             }
             if (found.mOutputs.length != CHANCES.length || !Arrays.equals(found.mOutputChances, CHANCES)) {

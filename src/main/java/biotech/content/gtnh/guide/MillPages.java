@@ -85,7 +85,7 @@ final class MillPages {
             .inputs(PTSaltRefined.get(dust))
             .outputs(powder, chlorine)
             .line("selector")
-            .line("cost", smelt.power, smelt.ticks, delivery.route.energy)
+            .totalCost(smelt.power, smelt.ticks)
             .line("split", delivery.lot.volume)
             .line("next")
             .end();
@@ -132,7 +132,7 @@ final class MillPages {
                 Materials.Empty.getCells(1),
                 book.fluid(AquaRegia.getFluidOrGas(amount(mix.outputs, "aqua_regia"))))
             .line("selector")
-            .line("cost", mix.power, mix.ticks, mix.power * mix.ticks)
+            .totalCost(mix.power, mix.ticks)
             .line("cell")
             .line("next")
             .end();
@@ -146,7 +146,7 @@ final class MillPages {
                 PTResidue.get(dustTiny),
                 book.fluid(PTConcentrate.getFluidOrGas(amount(dissolve.outputs, "concentrate"))))
             .line("selector")
-            .line("cost", dissolve.power, dissolve.ticks, dissolve.power * dissolve.ticks)
+            .totalCost(dissolve.power, dissolve.ticks)
             .line("residue")
             .line("next")
             .end();
@@ -163,7 +163,7 @@ final class MillPages {
                 book.fluid(Materials.NitrogenDioxide.getGas(amount(split.outputs, "nitrogen_dioxide"))),
                 acid)
             .line("selector")
-            .line("cost", split.power, split.ticks, split.power * split.ticks)
+            .totalCost(split.power, split.ticks)
             .line("side")
             .line("next")
             .end();
@@ -188,7 +188,7 @@ final class MillPages {
                         dispatcher,
                         devourer)
                     .line("template")
-                    .line("cost", salt.mEUt, salt.mDuration)
+                    .baseCost("cost", salt.mEUt, salt.mDuration)
                     .line("total", cycles, tiny, tiny / salt.mInputs[0].stackSize)
                     .line("return")
                     .end();
@@ -202,7 +202,7 @@ final class MillPages {
                     .outputs(raw.getOutput(0))
                     .related(machine(ItemList.Schematic_Dust), colony, PTMetallicPowder.get(dust), dispatcher, devourer)
                     .line("template")
-                    .line("cost", raw.mEUt, raw.mDuration)
+                    .baseCost("cost", raw.mEUt, raw.mDuration)
                     .line("total", cycles, tiny, tiny / raw.mInputs[0].stackSize)
                     .line("upstream", metal)
                     .end();
@@ -215,7 +215,7 @@ final class MillPages {
                 .outputs(reduce.mOutputs)
                 .related(colony, dispatcher, devourer)
                 .line("selector")
-                .line("cost", reduce.mEUt, reduce.mDuration, reduce.mEUt * reduce.mDuration)
+                .totalCost(reduce.mEUt, reduce.mDuration)
                 .line("calcium")
                 .line("salt")
                 .end();
@@ -246,7 +246,7 @@ final class MillPages {
             .inputs(ingot)
             .outputs(kit.plate)
             .line("selector")
-            .line("cost")
+            .totalCost(kit.pressPower, kit.pressTicks)
             .line("next")
             .end();
         book.page("mill.turn", machine(ItemList.Machine_LV_Lathe))
@@ -254,7 +254,7 @@ final class MillPages {
             .inputs(ingot)
             .outputs(kit.rod, kit.trim)
             .line("selector")
-            .line("cost")
+            .totalCost(kit.turnPower, kit.turnTicks)
             .line("trim")
             .line("next")
             .end();

@@ -60,7 +60,7 @@ final class RefineryPages {
                 .circuit(cut.circuit)
                 .line("selector", cut.circuit)
                 .line("volume", cut.oil, cut.product)
-                .line("cost", recipe.mEUt, recipe.mDuration)
+                .baseCost("cost", recipe.mEUt, recipe.mDuration)
                 .line("single")
                 .end();
         }

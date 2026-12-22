@@ -4,6 +4,7 @@ import static biotech.integrations.nei.client.RouteHandler.HEIGHT;
 import static biotech.integrations.nei.client.RouteHandler.WIDTH;
 import static biotech.integrations.nei.client.RouteHandler.label;
 
+import java.awt.Point;
 import java.util.List;
 import java.util.Locale;
 
@@ -61,7 +62,7 @@ final class RoutePanel {
             rect(1, 79 + card.padding, WIDTH - 2, HEIGHT - 80, PAPER);
             rect(1, 79 + card.padding, 2, HEIGHT - 80, color);
             if (card.footerRows > 0) {
-                rect(1, HEIGHT, WIDTH - 2, card.height() - HEIGHT - 1, 0xffdae7df);
+                rect(1, HEIGHT, WIDTH - 2, card.summaryTop() - HEIGHT - 1, 0xffdae7df);
             }
             if (!card.page.layout.isEmpty()) {
                 int left = 83 - card.gridWidth * 9;
@@ -116,10 +117,9 @@ final class RoutePanel {
         try {
             FontRenderer font = Minecraft.getMinecraft().fontRenderer;
             Gui screen = Minecraft.getMinecraft().currentScreen;
-            boolean path = screen instanceof GuiRecipe
-                && RouteHandler.onPath(((GuiRecipe<?>) screen).getRecipeMousePosition(recipe));
+            Point mouse = screen instanceof GuiRecipe ? ((GuiRecipe<?>) screen).getRecipeMousePosition(recipe) : null;
             text(font, StatCollector.translateToLocal(card.page.titleKey()), 25, 7, 75, FONT, false);
-            rect(103, 4, 28, 14, path ? 0xffffdb82 : 0xff9aefd4);
+            rect(103, 4, 28, 14, RouteHandler.onPath(mouse) ? 0xffffdb82 : 0xff9aefd4);
             text(font, PathHandler.label("map"), 104, 7, 26, INK, true);
             text(
                 font,
@@ -135,8 +135,7 @@ final class RoutePanel {
                 int mid = 50 + card.padding / 2;
                 text(font, label("north"), 4, mid + 6, 32, INK, true);
                 text(font, label("level"), 130, mid - 12, 32, MUTED, true);
-                boolean hot = screen instanceof GuiRecipe
-                    && card.onButton(((GuiRecipe<?>) screen).getRecipeMousePosition(recipe));
+                boolean hot = card.onButton(mouse);
                 rect(131, mid, 30, 15, BORDER);
                 rect(132, mid + 1, 28, 12, hot ? 0xffffdb82 : 0xff9aefd4);
                 text(font, "3D", 132, mid + 3, 28, INK, true);
@@ -154,13 +153,22 @@ final class RoutePanel {
             if (card.footerRows > 0) {
                 text(font, label("links"), 4, HEIGHT - 1 + card.footerRows * 9, 33, MUTED, true);
             }
-            for (int i = 0; i < card.chances.length; i++) {
-                text(font, card.chances[i], 6, 51 + i * 11, 66, INK, true);
+            if (card.chances.length > 2) {
+                text(font, label("cycle.slots"), 6, 56, 66, INK, true);
+            } else {
+                for (int i = 0; i < card.chances.length; i++) {
+                    text(font, card.chances[i], 6, 51 + i * 11, 66, INK, true);
+                }
             }
             int y = 83 + card.padding + (4 - card.page.lines.size()) * 5;
             for (Text line : card.page.lines) {
                 text(font, RouteHandler.translate(line), 7, y, 154, INK, false);
                 y += 11;
+            }
+            if (card.page.cost != null) {
+                int top = card.summaryTop();
+                rect(1, top, WIDTH - 2, Card.SUMMARY_HEIGHT - 1, INK);
+                text(font, card.summary(), 5, top + 3, 156, card.onSummary(mouse) ? 0xffffdb82 : FONT, true);
             }
         } finally {
             GL11.glPopAttrib();

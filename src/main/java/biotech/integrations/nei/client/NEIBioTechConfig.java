@@ -1,5 +1,7 @@
 package biotech.integrations.nei.client;
 
+import java.util.Map;
+
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -22,6 +24,7 @@ import codechicken.nei.event.NEIRegisterHandlerInfosEvent;
 import codechicken.nei.guihook.GuiContainerManager;
 import codechicken.nei.recipe.HandlerInfo;
 import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -93,7 +96,7 @@ public final class NEIBioTechConfig implements IConfigureNEI {
                 .build());
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOW)
     public void hint(ItemTooltipEvent event) {
         GuideBook index = book;
         boolean material = palette != null && palette.contains(event.itemStack);
@@ -104,13 +107,18 @@ public final class NEIBioTechConfig implements IConfigureNEI {
         if (usage > 0 && recipe > 0
             && usage != recipe
             && (material || directory != null && directory.key(event.itemStack) != null)) {
-            event.toolTip.add(
-                EnumChatFormatting.GREEN + StatCollector.translateToLocalFormatted(
-                    material ? "biotech.palette.world" : "biotech.atlas.world",
-                    NEIClientConfig.getKeyName("recipe.usage"),
-                    NEIClientConfig.getKeyName("recipe.recipe")));
+            event.toolTip
+                .add(
+                    EnumChatFormatting.GREEN
+                        + StatCollector
+                            .translateToLocalFormatted(
+                                material ? "biotech.palette.world"
+                                    : index.hasAssembly(event.itemStack) ? "biotech.card.blueprint"
+                                        : "biotech.atlas.world",
+                                NEIClientConfig.getKeyName("recipe.usage"),
+                                NEIClientConfig.getKeyName("recipe.recipe")));
         } else if (device) {
-            event.toolTip.add(EnumChatFormatting.GREEN + StatCollector.translateToLocal("biotech.route.nei.station"));
+            event.toolTip.add(EnumChatFormatting.GREEN + StatCollector.translateToLocal("biotech.card.unbound"));
         }
     }
 
@@ -139,13 +147,31 @@ public final class NEIBioTechConfig implements IConfigureNEI {
 
     @SubscribeEvent
     public void defaults(NEIConfigsLoadedEvent event) {
-        if (!NEIClientConfig.handlerOrdering.containsKey(PaletteHandler.class.getName()))
-            NEIClientConfig.handlerOrdering.putIfAbsent(PaletteHandler.ID, -1);
-        // Only prefer BioTech's own stations over generic facade tabs. Keep pack and player overrides.
-        if (!NEIClientConfig.handlerOrdering.containsKey(RouteHandler.class.getName())
-            && !NEIClientConfig.handlerOrdering.containsKey("biotech.routes")) {
-            NEIClientConfig.handlerOrdering.putIfAbsent(RouteHandler.STATION, -1);
+        usageOrder(NEIClientConfig.handlerOrdering);
+    }
+
+    /** Both world and inventory U use NEI's ascending query sort. Never select a tab by screen index. */
+    static void usageOrder(Map<String, Integer> order) {
+        if (!order.containsKey(PaletteHandler.class.getName())) order.putIfAbsent(PaletteHandler.ID, -1);
+        // NEI checks overlay IDs before class names. If a pack or player has ordered even one of these tabs,
+        // keep the entire group on their scale. Carry old overlay preferences to query-specific variants only.
+        String routes = "biotech.routes";
+        if (order.containsKey(AssemblyHandler.class.getName()) || order.containsKey(AssemblyHandler.ID)
+            || order.containsKey(AssemblyHandler.RELATED)
+            || order.containsKey(RouteHandler.class.getName())
+            || order.containsKey(routes)
+            || order.containsKey(RouteHandler.STATION)
+            || order.containsKey(PathHandler.class.getName())
+            || order.containsKey(PathHandler.ID)) {
+            if (order.containsKey(AssemblyHandler.ID))
+                order.putIfAbsent(AssemblyHandler.RELATED, order.get(AssemblyHandler.ID));
+            if (order.containsKey(routes)) order.putIfAbsent(RouteHandler.STATION, order.get(routes));
+            return;
         }
+        order.put(AssemblyHandler.ID, -3);
+        order.put(RouteHandler.STATION, -2);
+        order.put(PathHandler.ID, -1);
+        order.put(AssemblyHandler.RELATED, 0);
     }
 
     @Override

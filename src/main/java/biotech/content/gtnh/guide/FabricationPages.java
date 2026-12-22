@@ -71,7 +71,7 @@ final class FabricationPages {
         if (cell == Cell.MATRIX) card.line(kit.clean ? "clean" : "pair");
         else if (cell == Cell.ASSEMBLER) card.line("single");
         else card.line("batch", cell.limit);
-        card.line("cost", kit.power, kit.ticks)
+        card.baseCost("cost", kit.power, kit.ticks)
             .end();
     }
 }

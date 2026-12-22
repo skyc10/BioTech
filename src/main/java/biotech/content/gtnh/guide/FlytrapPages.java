@@ -189,7 +189,7 @@ final class FlytrapPages {
         page.outputs(slots)
             .probabilities(recipe.chances())
             .related(book.part("mineral_gills"))
-            .line("power", plan.power, ticks, Math.multiplyExact(plan.power, ticks))
+            .sifterCost(plan.power, ticks, plan.units)
             .line("rolls", plan.units, plan.units * slots.length)
             .line("mode", fitted ? SifterGrowth.CAP_PERCENT : plan.parallel)
             .line("note")

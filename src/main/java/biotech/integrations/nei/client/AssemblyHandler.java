@@ -16,8 +16,11 @@ import biotech.platform.gtnh.Works;
 import codechicken.nei.PositionedStack;
 import codechicken.nei.recipe.GuiCraftingRecipe;
 import codechicken.nei.recipe.GuiRecipe;
+import codechicken.nei.recipe.GuiRecipeTab;
 import codechicken.nei.recipe.GuiUsageRecipe;
+import codechicken.nei.recipe.HandlerInfo;
 import codechicken.nei.recipe.IUsageHandler;
+import codechicken.nei.recipe.Recipe.RecipeId;
 import codechicken.nei.recipe.TemplateRecipeHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -27,7 +30,9 @@ import cpw.mods.fml.relauncher.SideOnly;
 public final class AssemblyHandler extends TemplateRecipeHandler {
 
     static final String ID = "biotech.assembly";
+    static final String RELATED = "biotech.assembly.related";
     private final GuideBook index;
+    private boolean relatedOnly;
 
     AssemblyHandler(GuideBook index) {
         this.index = index;
@@ -45,7 +50,7 @@ public final class AssemblyHandler extends TemplateRecipeHandler {
 
     @Override
     public String getOverlayIdentifier() {
-        return ID;
+        return relatedOnly ? RELATED : ID;
     }
 
     @Override
@@ -73,18 +78,31 @@ public final class AssemblyHandler extends TemplateRecipeHandler {
         // Only our explicit 3D button (or NEI's catalogue) can open a diagram by ID.
         if (!ID.equals(id) && !"all".equals(id)) return;
         for (Page page : index.all()) {
-            if (!page.model.isEmpty() && (query.length == 0 || page.id.equals(query[0]))) arecipes.add(new View(page));
+            if (!page.model.isEmpty() && (query.length == 0 || page.id.equals(query[0])))
+                arecipes.add(new View(page, false));
         }
     }
 
     @Override
     public void loadUsageRecipes(String id, Object... query) {
         if (!"item".equals(id) || query.length == 0 || !(query[0] instanceof ItemStack)) return;
-        ItemStack station = Works.device((ItemStack) query[0]);
+        loadUsageRecipes((ItemStack) query[0]);
+    }
+
+    @Override
+    public void loadUsageRecipes(ItemStack input) {
+        ItemStack station = Works.device(input);
         if (!index.hasStation(station)) return;
+        // GuideBook lists this station's pages first. A component of a different layout may have no model
+        // of its own. Leave those diagrams accessible without promoting them over the local operating steps.
+        boolean local = false;
         for (Page page : index.usages(station)) {
-            if (!page.model.isEmpty()) arecipes.add(new View(page));
+            if (page.model.isEmpty()) continue;
+            boolean sameStation = station.isItemEqual(page.station());
+            local |= sameStation;
+            arecipes.add(new View(page, sameStation));
         }
+        relatedOnly = !local && !arecipes.isEmpty();
     }
 
     @Override
@@ -135,24 +153,58 @@ public final class AssemblyHandler extends TemplateRecipeHandler {
             .itemAt(gui.getRecipeMousePosition(recipe));
         if (hovered == null) return false;
         if (source) return GuiCraftingRecipe.openRecipeGui("item", hovered);
+        UsageTarget target = usageTarget(recipe, hovered);
+        // A local U query already contains its operations. Switching tabs avoids stacking identical diagrams.
+        if (target == UsageTarget.LOCAL_STATION && gui instanceof GuiUsageRecipe) {
+            RecipeId steps = operations(((GuiUsageRecipe) gui).getCurrentRecipeHandlers());
+            if (steps != null) gui.openTargetRecipe(steps);
+            return true;
+        }
         if (!GuiUsageRecipe.openRecipeGui("item", hovered)) return false;
-        // NEI carries the previous handler across queries. A station also has an assembly tab, so U would
-        // appear to reopen the same diagram. Clear only that inherited selection and respect the user's order.
+        // Explicit 3D links and neighbouring diagrams require a fresh station query. For other parts, clear
+        // the inherited assembly tab and honour the user's normal usage order.
         if (Minecraft.getMinecraft().currentScreen instanceof GuiUsageRecipe) {
             GuiUsageRecipe usages = (GuiUsageRecipe) Minecraft.getMinecraft().currentScreen;
-            if (usages != gui && usages.getHandler() instanceof AssemblyHandler) usages.openTargetRecipe(null);
+            if (usages == gui) return true;
+            RecipeId steps = target == UsageTarget.PART ? null : operations(usages.getCurrentRecipeHandlers());
+            if (steps != null || usages.getHandler() instanceof AssemblyHandler) usages.openTargetRecipe(steps);
         }
         return true;
+    }
+
+    enum UsageTarget {
+        PART,
+        STATION,
+        LOCAL_STATION
+    }
+
+    UsageTarget usageTarget(int recipe, ItemStack hovered) {
+        View view = view(recipe);
+        if (!hovered.isItemEqual(view.page.station())) return UsageTarget.PART;
+        return view.localQuery ? UsageTarget.LOCAL_STATION : UsageTarget.STATION;
+    }
+
+    /** Target the registered tab without pinning a specific recipe or bypassing NEI's handler filter. */
+    static RecipeId operations(List<IUsageHandler> handlers) {
+        for (IUsageHandler handler : handlers) {
+            if (!(handler instanceof RouteHandler) || !RouteHandler.STATION.equals(handler.getOverlayIdentifier()))
+                continue;
+            HandlerInfo info = GuiRecipeTab.getHandlerInfo(handler.getHandlerId(), handler.getOverlayIdentifier());
+            if (info != null) return RecipeId.of(null, info.getHandlerName(), Collections.emptyList());
+        }
+        return null;
     }
 
     private final class View extends CachedRecipe {
 
         private final Page page;
+        private final boolean localQuery;
         private final List<PositionedStack> station;
         private AssemblyPanel panel;
 
-        View(Page page) {
+        View(Page page, boolean localQuery) {
             this.page = page;
+            this.localQuery = localQuery;
             station = Collections.singletonList(new PositionedStack(page.station(), 4, 3, false));
         }
 

@@ -43,7 +43,7 @@ public final class BambooRecipes {
 
         final String key, recipe;
         final Resource resource;
-        final int amount, ticks;
+        public final int amount, ticks;
 
         Gas(String key, int amount, int ticks) {
             this.key = key;
@@ -98,7 +98,7 @@ public final class BambooRecipes {
 
         final String recipe;
         final Resource resource;
-        final int grade, ticks;
+        public final int grade, ticks;
 
         Water(int grade, int ticks) {
             this.grade = grade;
@@ -108,7 +108,7 @@ public final class BambooRecipes {
         }
 
         public static Water supplied(FluidStack fluid) {
-            return fluid != null && fluid.amount >= 100 ? present(fluid) : null;
+            return fluid != null && fluid.amount >= WATER_MB ? present(fluid) : null;
         }
 
         public static Water present(FluidStack fluid) {
@@ -119,7 +119,7 @@ public final class BambooRecipes {
         }
 
         public FluidStack stack() {
-            return (this == THREE ? Materials.Grade3PurifiedWater : Materials.Grade4PurifiedWater).getFluid(100);
+            return (this == THREE ? Materials.Grade3PurifiedWater : Materials.Grade4PurifiedWater).getFluid(WATER_MB);
         }
     }
 
@@ -133,7 +133,9 @@ public final class BambooRecipes {
     public static final Resource DUST = item("biotech:silicon/sg_dust");
 
     private static final String CIRCUIT = "biotech:circuit_3", NONE = "biotech:no_circuit";
-    private static final int HEAT = 6484;
+    public static final int HEAT = 6484, WATER_MB = 100;
+    private static final int FIRST_STACK = 64, SECOND_STACK = 32;
+    public static final int WAFERS = FIRST_STACK + SECOND_STACK, DUST_COUNT = 32;
     private static final String COIL = "biotech:coil_heat/" + HEAT;
 
     public final String error;
@@ -239,10 +241,10 @@ public final class BambooRecipes {
                 0,
                 new ItemStack[] { ItemList.Circuit_Silicon_Ingot4.get(1) },
                 water.stack(),
-                100,
-                ItemList.Circuit_Silicon_Wafer4.get(64),
-                ItemList.Circuit_Silicon_Wafer4.get(32),
-                GTOreDictUnificator.get(OrePrefixes.dust, Materials.SiliconSG, 32));
+                WATER_MB,
+                ItemList.Circuit_Silicon_Wafer4.get(FIRST_STACK),
+                ItemList.Circuit_Silicon_Wafer4.get(SECOND_STACK),
+                GTOreDictUnificator.get(OrePrefixes.dust, Materials.SiliconSG, DUST_COUNT));
             return new BambooRecipes(gas, growth, water, cutting);
         } catch (RuntimeException | LinkageError failure) {
             return new BambooRecipes("europium/lookup " + failure);

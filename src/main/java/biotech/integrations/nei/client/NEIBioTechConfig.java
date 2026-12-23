@@ -1,10 +1,12 @@
 package biotech.integrations.nei.client;
 
+import java.util.Collections;
 import java.util.Map;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
@@ -16,6 +18,7 @@ import biotech.content.gtnh.guide.GuideBook;
 import biotech.content.plan.ProjectCatalog;
 import biotech.core.batch.BatchRules;
 import biotech.platform.gtnh.Works;
+import biotech.platform.gtnh.client.MakeTooltips;
 import codechicken.nei.NEIClientConfig;
 import codechicken.nei.api.API;
 import codechicken.nei.api.IConfigureNEI;
@@ -40,8 +43,26 @@ public final class NEIBioTechConfig implements IConfigureNEI {
     private static volatile PaletteHandler palette;
 
     static ItemStack target(Block block, int meta) {
+        if (block instanceof biotech.platform.gtnh.farm.WildPlant)
+            return new ItemStack(((biotech.platform.gtnh.farm.WildPlant) block).seed);
         ItemStack device = directory == null ? null : directory.target(block, meta);
-        return device == null && palette != null ? palette.target(block, meta) : device;
+        if (device == null && palette != null) device = palette.target(block, meta);
+        GuideBook index = book;
+        if (device != null || index == null || block == null) return device;
+        Item item = Item.getItemFromBlock(block);
+        if (!ownItem(item)) return null;
+        ItemStack part = new ItemStack(item, 1, meta);
+        return index.isComponent(part) ? part : null;
+    }
+
+    private static boolean ownItem(Item item) {
+        String key = item == null ? null : Item.itemRegistry.getNameForObject(item);
+        return key != null && key.startsWith("biotech:");
+    }
+
+    static boolean hasProcesses(ItemStack stack) {
+        GuideBook index = book;
+        return index != null && index.hasStation(stack) && index.hasProcesses(stack);
     }
 
     static PathDevices devices() {
@@ -62,6 +83,15 @@ public final class NEIBioTechConfig implements IConfigureNEI {
     public void handlers(NEIRegisterHandlerInfosEvent event) {
         event.registerHandlerInfo(
             new HandlerInfo.Builder(RouteHandler.class, getName(), "biotech").setDisplayStack(icon.copy())
+                .setWidth(RouteHandler.WIDTH)
+                .setHeight(RouteHandler.HEIGHT)
+                .setMultipleWidgetsAllowed(false)
+                .setShowFavoritesButton(false)
+                .setShowOverlayButton(false)
+                .build());
+        event.registerHandlerInfo(
+            new HandlerInfo.Builder(MachineRecipeHandler.class, getName(), "biotech")
+                .setDisplayStack(new ItemStack(Blocks.crafting_table))
                 .setWidth(RouteHandler.WIDTH)
                 .setHeight(RouteHandler.HEIGHT)
                 .setMultipleWidgetsAllowed(false)
@@ -94,32 +124,48 @@ public final class NEIBioTechConfig implements IConfigureNEI {
                 .setShowFavoritesButton(false)
                 .setShowOverlayButton(false)
                 .build());
+        event.registerHandlerInfo(
+            new HandlerInfo.Builder(FieldHandler.class, getName(), "biotech")
+                .setDisplayStack(Works.stack("biotech:seed_atlas"))
+                .setWidth(RouteHandler.WIDTH)
+                .setHeight(FieldHandler.HEIGHT)
+                .setMultipleWidgetsAllowed(false)
+                .setShowFavoritesButton(false)
+                .setShowOverlayButton(false)
+                .build());
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
     public void hint(ItemTooltipEvent event) {
         GuideBook index = book;
-        boolean material = palette != null && palette.contains(event.itemStack);
-        boolean device = index != null && index.hasStation(event.itemStack);
-        if (!material && !device || !NEIClientConfig.isLoaded() || !NEIClientConfig.isEnabled()) return;
+        ItemStack stack = event.itemStack;
+        if (index == null || stack == null
+            || !ownItem(stack.getItem())
+            || !NEIClientConfig.isLoaded()
+            || !NEIClientConfig.isEnabled()) return;
+        boolean material = palette != null && palette.contains(stack);
+        boolean device = index.hasStation(stack);
+        boolean part = index.isComponent(stack);
+        if (!material && !device && !part) return;
+        boolean model = device && index.hasAssembly(stack);
+        boolean output = device && index.hasProcesses(stack);
+        String action = model ? (output ? "both" : "model")
+            : output ? "output" : part ? "part" : material ? "palette" : "steps";
         int usage = NEIClientConfig.getKeyBinding("recipe.usage");
         int recipe = NEIClientConfig.getKeyBinding("recipe.recipe");
-        if (usage > 0 && recipe > 0
-            && usage != recipe
-            && (material || directory != null && directory.key(event.itemStack) != null)) {
-            event.toolTip
-                .add(
-                    EnumChatFormatting.GREEN
-                        + StatCollector
-                            .translateToLocalFormatted(
-                                material ? "biotech.palette.world"
-                                    : index.hasAssembly(event.itemStack) ? "biotech.card.blueprint"
-                                        : "biotech.atlas.world",
-                                NEIClientConfig.getKeyName("recipe.usage"),
-                                NEIClientConfig.getKeyName("recipe.recipe")));
-        } else if (device) {
-            event.toolTip.add(EnumChatFormatting.GREEN + StatCollector.translateToLocal("biotech.card.unbound"));
+        String hint = StatCollector.translateToLocal("biotech.nav." + action);
+        if (usage > 0 && usage != recipe) {
+            hint = shortcut("recipe.usage") + hint;
+            if (recipe > 0)
+                hint += "   " + shortcut("recipe.recipe") + StatCollector.translateToLocal("biotech.nav.make");
+        } else {
+            hint = EnumChatFormatting.GRAY + "NEI · " + hint;
         }
+        MakeTooltips.append(event.toolTip, Collections.singletonList(hint));
+    }
+
+    private static String shortcut(String key) {
+        return EnumChatFormatting.AQUA + "[" + NEIClientConfig.getKeyName(key) + "] " + EnumChatFormatting.GRAY;
     }
 
     @Override
@@ -134,6 +180,9 @@ public final class NEIBioTechConfig implements IConfigureNEI {
         RouteHandler routes = new RouteHandler(index);
         API.registerRecipeHandler(routes);
         API.registerUsageHandler(routes);
+        MachineRecipeHandler recipes = new MachineRecipeHandler(index);
+        API.registerRecipeHandler(recipes);
+        API.registerUsageHandler(recipes);
         AssemblyHandler assemblies = new AssemblyHandler(index);
         API.registerRecipeHandler(assemblies);
         API.registerUsageHandler(assemblies);
@@ -143,6 +192,9 @@ public final class NEIBioTechConfig implements IConfigureNEI {
         API.registerUsageHandler(paths);
         palette = new PaletteHandler(catalog);
         API.registerUsageHandler(palette);
+        FieldHandler field = new FieldHandler();
+        API.registerRecipeHandler(field);
+        API.registerUsageHandler(field);
     }
 
     @SubscribeEvent
@@ -159,6 +211,8 @@ public final class NEIBioTechConfig implements IConfigureNEI {
         if (order.containsKey(AssemblyHandler.class.getName()) || order.containsKey(AssemblyHandler.ID)
             || order.containsKey(AssemblyHandler.RELATED)
             || order.containsKey(RouteHandler.class.getName())
+            || order.containsKey(MachineRecipeHandler.class.getName())
+            || order.containsKey(MachineRecipeHandler.ID)
             || order.containsKey(routes)
             || order.containsKey(RouteHandler.STATION)
             || order.containsKey(PathHandler.class.getName())
@@ -168,7 +222,8 @@ public final class NEIBioTechConfig implements IConfigureNEI {
             if (order.containsKey(routes)) order.putIfAbsent(RouteHandler.STATION, order.get(routes));
             return;
         }
-        order.put(AssemblyHandler.ID, -3);
+        order.put(AssemblyHandler.ID, -4);
+        order.put(MachineRecipeHandler.ID, -3);
         order.put(RouteHandler.STATION, -2);
         order.put(PathHandler.ID, -1);
         order.put(AssemblyHandler.RELATED, 0);

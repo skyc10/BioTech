@@ -18,6 +18,7 @@ import biotech.content.gtnh.resonance.PulseRecipes;
 import biotech.content.gtnh.resonance.ResonanceParts;
 import biotech.content.gtnh.tidal.TidalParts;
 import biotech.content.plan.BambooPlan;
+import biotech.content.plan.Era;
 import biotech.content.plan.FlytrapDrawing;
 import biotech.content.plan.FlytrapDrawing.Type;
 import biotech.content.plan.SifterGrowth;
@@ -34,9 +35,7 @@ import biotech.core.structure.FlytrapShape.Role;
 import biotech.core.structure.LotusShape;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import gregtech.api.enums.GTValues;
 import gregtech.api.enums.TierEU;
-import gregtech.api.enums.VoltageIndex;
 
 /** Inventory cards for real controllers. The legacy resonance marker does not represent the live EV hub. */
 @SideOnly(Side.CLIENT)
@@ -44,19 +43,19 @@ public final class SpecialTooltip {
 
     private enum Device {
 
-        FLYTRAP("platinum_flytrap", VoltageIndex.EV),
-        TERMINAL("construction_terminal", VoltageIndex.EV),
-        NURSERY("industrial_nursery", VoltageIndex.IV),
-        CORRIDOR(CorridorParts.KEY, VoltageIndex.IV),
-        BENCH(BambooParts.KEY, VoltageIndex.IV),
-        LOTUS(LotusRecipes.KEY, VoltageIndex.LuV),
-        TIDE("tidal_backplane", VoltageIndex.EV),
-        HUB("resonance_hub", VoltageIndex.EV);
+        FLYTRAP("platinum_flytrap", Era.EV),
+        TERMINAL("construction_terminal", Era.EV),
+        NURSERY("industrial_nursery", Era.IV),
+        CORRIDOR(CorridorParts.KEY, Era.IV),
+        BENCH(BambooParts.KEY, Era.IV),
+        LOTUS(LotusRecipes.KEY, Era.LUV),
+        TIDE("tidal_backplane", Era.EV),
+        HUB("resonance_hub", Era.EV);
 
         final String name, prefix;
-        final int tier;
+        final Era tier;
 
-        Device(String name, int tier) {
+        Device(String name, Era tier) {
             this.name = name;
             this.tier = tier;
             prefix = "biotech.card." + name + ".";
@@ -67,12 +66,10 @@ public final class SpecialTooltip {
     private static BatchRules rules;
     private final Device device;
     private final List<String> lines;
-    private final boolean alt;
 
-    private SpecialTooltip(Device device, List<String> lines, boolean alt) {
+    private SpecialTooltip(Device device, List<String> lines) {
         this.device = device;
         this.lines = lines;
-        this.alt = alt;
     }
 
     /** Preview local settings only. Production always uses the server's own balance. */
@@ -89,32 +86,30 @@ public final class SpecialTooltip {
         return find(name) != null;
     }
 
+    static Era tier(String name) {
+        Device device = find(name);
+        return device == null ? null : device.tier;
+    }
+
     public static boolean append(String name, List<String> lines, boolean alt) {
         Device device = find(name);
         if (device == null) return false;
-        new SpecialTooltip(device, lines, alt).render();
+        SpecialTooltip card = new SpecialTooltip(device, lines);
+        if (alt) card.operation();
+        else {
+            lines.add(EnumChatFormatting.LIGHT_PURPLE + StatCollector.translateToLocal(device.prefix + "flavor"));
+            card.note("use");
+        }
         return true;
     }
 
-    private void render() {
-        int tier = device.tier;
-        lines.add(
-            GTValues.TIER_COLORS[tier] + GTValues.VN[tier]
-                + EnumChatFormatting.RESET
-                + EnumChatFormatting.GOLD
-                + " · "
-                + StatCollector.translateToLocal(device.prefix + "type"));
-        if (!alt) {
-            lines.add(EnumChatFormatting.LIGHT_PURPLE + StatCollector.translateToLocal(device.prefix + "flavor"));
-            note("use");
-        }
+    private void operation() {
         switch (device) {
             case FLYTRAP:
                 flytrap(rules);
                 break;
             case TERMINAL:
                 stat("stat", Drawing.CROWN, Drawing.SHELL, FlytrapDrawing.STEP_EU);
-                if (!alt) break;
                 stat("resume", Drawing.SHELL - Drawing.CROWN);
                 stat("cost", Drawing.SHELL * FlytrapDrawing.STEP_EU);
                 note("stock");
@@ -123,7 +118,6 @@ public final class SpecialTooltip {
                 break;
             case NURSERY:
                 stat("stat", Drawing.CHILD, Drawing.CHILD * FlytrapDrawing.STEP_EU);
-                if (!alt) break;
                 stat("parts", Drawing.FRAMES, Drawing.GLASS, Drawing.STEMS);
                 note("parent");
                 note("inherit");
@@ -133,7 +127,6 @@ public final class SpecialTooltip {
             case CORRIDOR:
                 CorridorPlan plan = CorridorParts.PLAN;
                 stat("stat", plan.route.peakPower, plan.route.ticks, plan.route.energy);
-                if (!alt) break;
                 stat("batch", plan.pieces);
                 int orders = plan.branches.size();
                 stat("round", orders, orders, orders * plan.pieces + 1);
@@ -143,7 +136,6 @@ public final class SpecialTooltip {
                 break;
             case BENCH:
                 stat("stat", BambooRecipes.HEAT, TierEU.RECIPE_IV);
-                if (!alt) break;
                 stat("grow", Gas.NITROGEN.amount, Gas.NITROGEN.ticks);
                 stat("cut", TierEU.RECIPE_EV, BambooRecipes.WATER_MB);
                 stat("water", Water.THREE.grade, Water.THREE.ticks, Water.FOUR.grade, Water.FOUR.ticks);
@@ -152,7 +144,6 @@ public final class SpecialTooltip {
                 break;
             case LOTUS:
                 stat("stat", LotusRecipes.HEAT, TierEU.RECIPE_LuV);
-                if (!alt) break;
                 stat("plate", TierEU.RECIPE_HV, LotusRecipes.PLATE_TICKS);
                 stat("dust", TierEU.RECIPE_MV, LotusRecipes.DUST_TICKS);
                 stat("freeze", LotusRecipes.FREEZE_TICKS);
@@ -161,7 +152,6 @@ public final class SpecialTooltip {
                 break;
             case TIDE:
                 stat("stat", TidalParts.BUS_LIMIT, TidalParts.VOLTAGE);
-                if (!alt) break;
                 Rack section = Rack.pod(1, TidalParts.CELL_EU);
                 stat("capacity", section.cells, String.format(Locale.ROOT, "%,d", section.capacity));
                 stat("efficiency", TidalParts.EFFICIENCY / 10);
@@ -171,7 +161,6 @@ public final class SpecialTooltip {
                 break;
             case HUB:
                 stat("stat", ResonanceParts.DRAW_LIMIT, ResonanceParts.EFFICIENCY / 10);
-                if (!alt) break;
                 stat("speed");
                 stat("upgrade", PulseRecipes.HEART_SPEED, PulseRecipes.GARDEN_SPEED);
                 note("base");
@@ -186,13 +175,11 @@ public final class SpecialTooltip {
             stat("cap", FlytrapLimits.MAX_PARALLEL);
         } else {
             stat("stat", settings.baseParallel, settings.expandedParallel, settings.additivesPerBatch);
-            if (!alt) return;
             BatchPlan plain = preview(settings, 0);
             BatchPlan boosted = preview(settings, settings.additivesPerBatch);
             stat("batch", plain.power, plain.ticks, boosted.ticks);
             stat("saving", settings.organSavingPercent, settings.talentSavingPercent, settings.maxSavingPercent);
         }
-        if (!alt) return;
         stat("growth", SifterGrowth.UNITS_PER_PERCENT, SifterGrowth.CAP_PERCENT);
         note("roll", PlatinumRecipe.rollsPerUnit());
         note("limit");
@@ -212,8 +199,7 @@ public final class SpecialTooltip {
     }
 
     private void stat(String key, Object... args) {
-        EnumChatFormatting color = alt ? EnumChatFormatting.GREEN : EnumChatFormatting.AQUA;
-        lines.add(color + StatCollector.translateToLocalFormatted(device.prefix + key, args));
+        lines.add(EnumChatFormatting.WHITE + StatCollector.translateToLocalFormatted(device.prefix + key, args));
     }
 
     private void note(String key, Object... args) {

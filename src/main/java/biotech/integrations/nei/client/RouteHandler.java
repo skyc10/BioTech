@@ -33,12 +33,12 @@ import gregtech.api.util.GTUtility;
 
 /** Only the immutable pack index is shared. NEI mutates and filters positioned stacks on its query threads. */
 @SideOnly(Side.CLIENT)
-public final class RouteHandler extends TemplateRecipeHandler {
+public class RouteHandler extends TemplateRecipeHandler {
 
     static final int WIDTH = 166, HEIGHT = 128;
     static final String STATION = "biotech.routes.station";
     private static final String ROUTES = "biotech.routes";
-    private final GuideBook index;
+    final GuideBook index;
     private boolean stationQuery;
 
     RouteHandler(GuideBook index) {
@@ -128,7 +128,7 @@ public final class RouteHandler extends TemplateRecipeHandler {
         add(direct);
     }
 
-    private void add(Iterable<Page> pages) {
+    final void add(Iterable<Page> pages) {
         for (Page page : pages) arecipes.add(new Card(page));
     }
 
@@ -146,7 +146,7 @@ public final class RouteHandler extends TemplateRecipeHandler {
             : StatCollector.translateToLocalFormatted(text.key, values);
     }
 
-    private Card card(int recipe) {
+    final Card card(int recipe) {
         return (Card) arecipes.get(recipe);
     }
 
@@ -182,6 +182,7 @@ public final class RouteHandler extends TemplateRecipeHandler {
         if (button != 0) return false;
         Point mouse = gui.getRecipeMousePosition(recipe);
         if (onPath(mouse)) return PathHandler.openRelated(card.page.station());
+        if (card.onMachine(mouse)) return MachineRecipeHandler.open(card.page.station());
         if (!card.onButton(mouse)) return false;
         return GuiCraftingRecipe.openRecipeGui(AssemblyHandler.ID, card.page.id);
     }
@@ -195,6 +196,7 @@ public final class RouteHandler extends TemplateRecipeHandler {
         Point mouse = gui.getRecipeMousePosition(recipe);
         Card card = card(recipe);
         if (tip.isEmpty() && onPath(mouse)) tip.add(PathHandler.label("open"));
+        if (tip.isEmpty() && card.onMachine(mouse)) tip.add(label("openMachine"));
         if (tip.isEmpty() && card.onButton(mouse)) tip.add(label("open3d"));
         if (tip.isEmpty() && card.onSummary(mouse)) card.describe(tip);
         return tip;
@@ -204,10 +206,11 @@ public final class RouteHandler extends TemplateRecipeHandler {
 
         static final int SUMMARY_HEIGHT = 14;
         final Page page;
+        final MachinePanel machine;
         final List<PositionedStack> inputs = new ArrayList<>();
         final List<PositionedStack> results = new ArrayList<>();
         final List<PositionedStack> references = new ArrayList<>();
-        final boolean paired, rolled;
+        final boolean paired, rolled, machineButton;
         final String[] chances;
         final int gridWidth, gridRows, padding;
         final int footerRows;
@@ -215,12 +218,16 @@ public final class RouteHandler extends TemplateRecipeHandler {
 
         Card(Page page) {
             this.page = page;
+            boolean dedicated = RouteHandler.this instanceof MachineRecipeHandler;
             List<ItemStack> left = page.inputs();
             List<ItemStack> right = page.outputs();
             paired = !left.isEmpty() && !right.isEmpty();
             chances = chanceLabels(page, right.size());
             rolled = chances.length != 0;
             PositionedStack station = slot(page.station(), 4, 3);
+            machineButton = !dedicated && page.kind == Kind.PROCESS
+                && !right.isEmpty()
+                && index.hasStation(station.item);
             references.add(station);
             List<ItemStack> links = page.links();
             int west = 0, east = 0, north = 0, south = 0;
@@ -272,13 +279,16 @@ public final class RouteHandler extends TemplateRecipeHandler {
                     row(links, references, 101, HEIGHT + 3 + footerRows * 9, 6, false);
                 }
             }
+            machine = dedicated ? new MachinePanel(this) : null;
         }
 
         int height() {
+            if (machine != null) return machine.height;
             return summaryTop() + (page.cost == null ? 0 : SUMMARY_HEIGHT);
         }
 
         int summaryTop() {
+            if (machine != null) return machine.details;
             return HEIGHT + padding + (footerRows == 0 ? 0 : 6 + footerRows * 18);
         }
 
@@ -318,6 +328,10 @@ public final class RouteHandler extends TemplateRecipeHandler {
                 && mouse.x < 161
                 && mouse.y >= 50 + padding / 2
                 && mouse.y < 65 + padding / 2;
+        }
+
+        boolean onMachine(Point mouse) {
+            return machineButton && mouse != null && mouse.x >= 134 && mouse.x < 162 && mouse.y >= 4 && mouse.y < 18;
         }
 
         private void row(List<ItemStack> samples, List<PositionedStack> into, int cx, int cy, int columns,

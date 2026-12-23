@@ -33,6 +33,35 @@ public final class FlytrapLedger extends WorldSavedData {
 
     private static final String KEY = "biotech_flytrap";
     private LedgerData data;
+    // Keep discoveries outside the versioned progress journal. Old readers preserve unknown root fields.
+    private NBTTagCompound discoveries = new NBTTagCompound();
+
+    public int discoveries(UUID team, String species) {
+        if (!available() || team == null) return 0;
+        return discoveries.getCompoundTag(resolve(team).toString())
+            .getInteger(species);
+    }
+
+    public void discover(UUID team, String species, int flags) {
+        if (!available() || team == null || flags <= 0) return;
+        String id = resolve(team).toString();
+        NBTTagCompound notes = discoveries.getCompoundTag(id);
+        int before = notes.getInteger(species);
+        if ((before | flags) == before) return;
+        notes.setInteger(species, before | flags);
+        discoveries.setTag(id, notes);
+        markDirty();
+    }
+
+    private void inheritNotes(UUID consumed, UUID owner) {
+        String id = consumed.toString();
+        NBTTagCompound notes = discoveries.getCompoundTag(id);
+        for (String species : notes.func_150296_c()) {
+            discover(owner, species, notes.getInteger(species));
+        }
+        // Keep unknown fields on the original team record for forward compatibility.
+    }
+
     private MapStorage storage;
     private final Map<UUID, EnumSet<Era>> notifications = new LinkedHashMap<>();
 
@@ -172,6 +201,7 @@ public final class FlytrapLedger extends WorldSavedData {
             journal(owner).project = project.selected;
         }
         data.machines.transferTeam(consumed, owner);
+        inheritNotes(consumed, owner);
         data.successors.put(consumed, surviving);
         project.commit(owner);
         notifications.remove(consumed);
@@ -573,6 +603,8 @@ public final class FlytrapLedger extends WorldSavedData {
         original = (NBTTagCompound) tag.copy();
         try {
             data = LedgerData.read(tag);
+            discoveries = (NBTTagCompound) tag.getCompoundTag("fieldNotes")
+                .copy();
             if (data.upgradeRequired) {
                 markDirty();
             }
@@ -588,6 +620,7 @@ public final class FlytrapLedger extends WorldSavedData {
         NBTTagCompound result = (NBTTagCompound) original.copy();
         if (available()) {
             data.write(result);
+            if (!discoveries.hasNoTags()) result.setTag("fieldNotes", discoveries.copy());
         }
         for (String key : result.func_150296_c()) {
             tag.setTag(key, result.getTag(key));

@@ -14,10 +14,17 @@ public enum EquipmentCard {
     }
 
     public static String keys(boolean hasKit) {
-        return hasKit ? "biotech.card.keys.structure" : "biotech.card.keys.setup";
+        return hasKit ? "biotech.hover18.structure" : "biotech.hover18.setup";
     }
 
     public boolean showManufacture(boolean advanced) {
-        return this == SETUP || advanced && this != OPERATION;
+        return this == SETUP || advanced && this == ASSEMBLY;
+    }
+
+    /** Leave the cursor gap and border on the side where the item tooltip can fit. Units are GUI pixels. */
+    public static int textWidth(int screenWidth, int mouseX) {
+        int x = Math.max(0, Math.min(screenWidth, mouseX));
+        int available = Math.max(x - 20, screenWidth - x - 18);
+        return Math.max(32, Math.min(248, available));
     }
 }

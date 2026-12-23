@@ -20,6 +20,14 @@ import cpw.mods.fml.common.Loader;
  */
 public final class CropEvidence {
 
+    public static final String SILVERTHREAD = "biotech:silverthread";
+    public static final String SILVERTHREAD_CARD = "cropsnh:silverthread";
+    public static final String AMBERVINE = "biotech:ambervine";
+    public static final String AMBERVINE_CARD = "cropsnh:ambervine";
+    public static final String LANTERN_MOSS = "biotech:lantern_moss";
+    public static final String LANTERN_MOSS_CARD = "cropsnh:lantern_moss";
+    public static final String SALT_REED = "biotech:salt_reed";
+    public static final String SALT_REED_CARD = "cropsnh:salt_reed";
     public static final String WHEAT = "biotech:wheat";
     public static final String CARROT = "biotech:carrot";
     public static final String POTATO = "biotech:potato";
@@ -75,7 +83,11 @@ public final class CropEvidence {
         if (stack == null || stack.getItem() == null) return false;
         if (stack.getItem() instanceof ItemSeeds || stack.getItem() instanceof ItemSeedFood) return true;
         String item = Item.itemRegistry.getNameForObject(stack.getItem());
-        return "cropsnh:genericSeed".equals(item) || "minecraft:wheat_seeds".equals(item)
+        return "biotech:silverthread_seed".equals(item) || "biotech:ambervine_seed".equals(item)
+            || "biotech:lantern_moss_seed".equals(item)
+            || "biotech:salt_reed_seed".equals(item)
+            || "cropsnh:genericSeed".equals(item)
+            || "minecraft:wheat_seeds".equals(item)
             || "minecraft:carrot".equals(item)
             || "minecraft:potato".equals(item);
     }
@@ -123,9 +135,20 @@ public final class CropEvidence {
         }
     }
 
+    /** The field guide is independent of the four original machine and milestone species. */
+    public static Sample display(ItemStack stack) {
+        if (!"cropsnh:genericSeed".equals(registeredName(stack)) || stack.getItemDamage() != 0
+            || !Loader.isModLoaded("cropsnh")) return null;
+        return decode(stack.getTagCompound(), true);
+    }
+
     // NHCropCard.writeNBT + SeedStats.writeToNBT. Preserve the game's identification requirement.
     // Do not call SeedData's permissive decoder, which can substitute carrot for an unknown crop.
     static Sample traits(NBTTagCompound tag) {
+        return decode(tag, false);
+    }
+
+    static Sample decode(NBTTagCompound tag, boolean display) {
         if (tag == null || tag.func_150296_c()
             .size() != 5
             || !tag.hasKey("crop", TAG_STRING)
@@ -143,7 +166,7 @@ public final class CropEvidence {
             return new Sample(null, false, 0, 0, 0);
         }
         if (tag.getByte("scan") != 1) return null;
-        String species = species(crop);
+        String species = display ? displayedSpecies(crop) : species(crop);
         if (species == null) return null;
         return new Sample(species, true, tag.getByte("gr"), tag.getByte("ga"), tag.getByte("re"));
     }
@@ -161,6 +184,15 @@ public final class CropEvidence {
             default:
                 return null;
         }
+    }
+
+    private static String displayedSpecies(String crop) {
+        if (SILVERTHREAD_CARD.equals(crop)) return SILVERTHREAD;
+        if (AMBERVINE_CARD.equals(crop)) return AMBERVINE;
+        if (LANTERN_MOSS_CARD.equals(crop)) return LANTERN_MOSS;
+        if (SALT_REED_CARD.equals(crop)) return SALT_REED;
+        String reference = FieldSpecimen.card(crop);
+        return reference == null ? species(crop) : reference;
     }
 
     private static boolean stat(NBTTagCompound tag, String key) {

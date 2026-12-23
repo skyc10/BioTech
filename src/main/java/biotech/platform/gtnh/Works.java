@@ -74,6 +74,7 @@ import biotech.platform.gtnh.district.WindowLine;
 import biotech.platform.gtnh.fabrication.FabricationStation;
 import biotech.platform.gtnh.farm.DigesterStation;
 import biotech.platform.gtnh.farm.EdenStation;
+import biotech.platform.gtnh.farm.FieldNotes;
 import biotech.platform.gtnh.farm.HangingGardens;
 import biotech.platform.gtnh.farm.MendelStation;
 import biotech.platform.gtnh.farm.Nursery;
@@ -373,6 +374,7 @@ public final class Works extends Block {
         }
         if ("seed_atlas".equals(part.name)) {
             if (SeedReport.inspect(world, x, y, z, player, team, ledger)) return true;
+            if (FieldNotes.inspect(world, x, y, z, player, team, ledger)) return true;
             inspectSeed(player, ledger, team, world.getTotalWorldTime());
         } else if ("sprout_pot".equals(part.name)) {
             return SproutPot.interact(world, x, y, z, player, team, ledger);

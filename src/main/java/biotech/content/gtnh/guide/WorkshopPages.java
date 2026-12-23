@@ -8,15 +8,11 @@ import biotech.content.gtnh.bamboo.BambooParts;
 import biotech.content.gtnh.bamboo.BambooRecipes;
 import biotech.content.gtnh.bamboo.BambooRecipes.Gas;
 import biotech.content.gtnh.bamboo.BambooRecipes.Water;
+import biotech.content.gtnh.guide.GuideBook.Builder;
 import biotech.content.gtnh.lotus.LotusRecipes;
 import biotech.content.gtnh.lotus.LotusRecipes.Contract;
 import biotech.core.industry.ProcessRoute.Operation;
-import biotech.core.structure.BambooShape;
-import biotech.core.structure.LotusShape;
 import gregtech.api.enums.ItemList;
-import gregtech.api.enums.Materials;
-import gregtech.api.enums.OrePrefixes;
-import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 
 /** Operating cards describe local handoffs. Only matched GT operations have a recipe result. */
@@ -46,7 +42,7 @@ final class WorkshopPages {
         if (bench == null) return;
         ItemStack furnace = gt(ItemList.Machine_Multi_BlastFurnace, 1);
         ItemStack cutter = gt(ItemList.Machine_EV_Cutter, 1);
-        benchPlan(book, bench, furnace, cutter);
+        new WorkshopLayouts().bamboo(book, bench);
         book.page("works.furnace", bench)
             .operation()
             .inputs(
@@ -119,86 +115,85 @@ final class WorkshopPages {
             .line("ready")
             .line("space")
             .end();
-        for (Gas gas : Gas.values()) grow(book, bench, furnace, gas);
-        for (Water water : Water.values()) slice(book, bench, cutter, water);
+        // BambooLine checks the second hop against nitrogen even if a different gas grew this rod.
+        BambooRecipes standard = BambooRecipes.discover(Gas.NITROGEN, Water.THREE);
+        BambooRecipes pure = BambooRecipes.discover(Gas.NITROGEN, Water.FOUR);
+        for (Gas gas : Gas.values()) {
+            BambooRecipes recipe = gas == Gas.NITROGEN ? standard : BambooRecipes.discover(gas, Water.THREE);
+            boolean sliceOnly = recipe.error != null && pure.error == null;
+            if (sliceOnly) {
+                // A matched grade-four chain can still feed the slicer when grade three is unavailable.
+                recipe = gas == Gas.NITROGEN ? pure : BambooRecipes.discover(gas, Water.FOUR);
+            }
+            if (recipe.error == null) grow(book, bench, furnace, gas, recipe, sliceOnly);
+        }
+        if (standard.error == null) {
+            handoff(
+                book.page("works.rod_store", bench)
+                    .related(furnace, gt(ItemList.Hatch_Output_Bus_ULV, 1)),
+                standard.rod());
+        }
+        BambooRecipes cutting = standard.error == null ? standard : pure;
+        if (cutting.error != null) return;
+        handoff(
+            book.page("works.rod_feed", bench)
+                .related(furnace, cutter)
+                .circuit(2),
+            cutting.rod());
+        if (standard.error == null) slice(book, bench, cutter, Water.THREE, standard);
+        if (pure.error == null) slice(book, bench, cutter, Water.FOUR, pure);
     }
 
-    private static void benchPlan(GuideBook book, ItemStack bench, ItemStack furnace, ItemStack cutter) {
-        GuideBook.Builder plan = book.page("works.bench", bench)
-            .operation()
-            .at(0, -2, furnace);
-        for (BambooShape.Cell cell : BambooShape.DESK) {
-            ItemStack machine;
-            switch (cell.part) {
-                case DESK:
-                    machine = bench;
-                    break;
-                case RODS:
-                    machine = gt(ItemList.Hatch_Output_Bus_ULV, 1);
-                    break;
-                case BULK:
-                case CRYSTAL:
-                case DOPANT:
-                    machine = gt(ItemList.Hatch_Input_Bus_LV, 1);
-                    break;
-                default:
-                    throw new IllegalStateException("Unknown bench port " + cell.part);
-            }
-            plan.at(cell.x, cell.z, machine);
-        }
-        // Both optional towers lie outside the five-cell bench row, including their bottom rings.
-        for (BambooShape.Cell cell : BambooShape.STALK) towerCell(book, plan, cell, cutter);
-        for (BambooShape.Cell cell : BambooShape.SLICER) towerCell(book, plan, cell, cutter);
-        plan.line("owner")
-            .line("ports")
-            .line("order")
-            .line("furnace")
+    static void handoff(Builder page, ItemStack rod) {
+        page.transfer()
+            .inputs(rod)
+            .outputs(rod)
+            .line("route")
+            .line("move")
+            .line("check")
+            .line("keep")
             .end();
     }
 
-    private static void towerCell(GuideBook book, GuideBook.Builder plan, BambooShape.Cell cell, ItemStack cutter) {
-        ItemStack block = cutter;
-        if (cell.part != BambooShape.Part.CUTTER) {
-            String id = BambooParts.material(cell.part);
-            block = book.part(id.substring(id.indexOf(':') + 1));
-        }
-        plan.voxel(cell.x, cell.y, cell.z, block);
-    }
-
-    private static void grow(GuideBook book, ItemStack bench, ItemStack furnace, Gas gas) {
-        BambooRecipes recipe = BambooRecipes.discover(gas, Water.THREE);
-        if (recipe.error != null) return;
+    private static void grow(GuideBook book, ItemStack bench, ItemStack furnace, Gas gas, BambooRecipes recipe,
+        boolean sliceOnly) {
         Operation step = recipe.harvest.whole.operations.get(0);
         FluidStack fluid = gas.stack();
         if (fluid == null) return;
-        book.page("works.rod", bench)
+        Builder page = book.page("works.rod", bench)
             .inputs(recipe.input(0), recipe.input(1), recipe.input(2), book.fluid(fluid.copy()))
             .circuit(3)
-            .outputs(recipe.rod())
-            .related(furnace)
-            .line("heat")
-            .line("gas", gas.name(), fluid.amount)
+            .related(furnace);
+        if (sliceOnly) page.line("heat4", BambooRecipes.HEAT);
+        else page.line("heat");
+        page.line("gas", gas.name(), fluid.amount);
+        single(page, step, recipe.rod(), recipe.harvest.whole.energy);
+    }
+
+    /** One real machine operation, without charging for the handoff or the rest of the chain. */
+    static void single(Builder page, Operation step, ItemStack output, Object... note) {
+        page.outputs(output)
             .timeFirstCost(step.ticks, step.power)
-            .line("out", recipe.harvest.whole.energy)
+            .line("out", note)
             .end();
     }
 
-    private static void slice(GuideBook book, ItemStack bench, ItemStack cutter, Water water) {
-        // The second hop verifies the rod against the nitrogen catalog. It never consumes another gas charge.
-        BambooRecipes recipe = BambooRecipes.discover(Gas.NITROGEN, water);
-        if (recipe.error != null) return;
-        Operation step = recipe.harvest.sliced.operations.get(1);
+    private static void slice(GuideBook book, ItemStack bench, ItemStack cutter, Water water, BambooRecipes recipe) {
         FluidStack fluid = water.stack();
         if (fluid == null) return;
-        book.page("works.cut", bench)
+        Builder page = book.page("works.cut", bench)
             .inputs(recipe.rod(), book.fluid(fluid.copy()))
-            .outputs(
-                gt(ItemList.Circuit_Silicon_Wafer4, 64),
-                gt(ItemList.Circuit_Silicon_Wafer4, 32),
-                GTOreDictUnificator.get(OrePrefixes.dust, Materials.SiliconSG, 32))
-            .related(cutter)
+            .related(cutter);
+        wafers(page, recipe.harvest.sliced.operations.get(1), recipe.wafer(), recipe.dust(), water);
+    }
+
+    /** The process route combines equal products. Restore the two verified physical slots for NEI. */
+    static void wafers(Builder page, Operation step, ItemStack first, ItemStack dust, Water water) {
+        ItemStack second = first.copy();
+        second.stackSize = Math.toIntExact(step.outputs.get(BambooRecipes.WAFER) - first.stackSize);
+        page.outputs(first, second, dust)
             .line("in")
-            .line("water", fluid.amount, water == Water.THREE ? 3 : 4)
+            .line("water", BambooRecipes.WATER_MB, water.grade)
             .timeFirstCost(step.ticks, step.power)
             .line("out")
             .end();
@@ -209,7 +204,7 @@ final class WorkshopPages {
         if (bench == null) return;
         ItemStack furnace = gt(ItemList.Machine_Multi_BlastFurnace, 1);
         ItemStack freezer = gt(ItemList.Machine_Multi_VacuumFreezer, 1);
-        lotusPlan(book, bench, furnace, freezer);
+        new WorkshopLayouts().lotus(book, bench);
         book.page("works.locks", bench)
             .operation()
             .related(furnace, freezer, gt(ItemList.Hatch_Energy_LuV, 1))
@@ -242,42 +237,33 @@ final class WorkshopPages {
         Contract dust = contract("biotech:lotus/atomic_separation_catalyst_dust");
         if (plates != null) {
             GTRecipe blast = plates.blast;
-            book.page("works.plates", bench)
+            Builder page = book.page("works.plates", bench)
                 .inputs(blast.mInputs[0].copy(), blast.mInputs[1].copy(), book.fluid(blast.mFluidInputs[0].copy()))
-                .outputs(blast.mOutputs[0].copy())
                 .related(furnace)
                 .line("heat", plates.pair.minimumHeat)
-                .line("fluid", blast.mFluidInputs[0].amount)
-                .timeFirstCost(blast.mDuration, blast.mEUt)
-                .line("out")
-                .end();
+                .line("fluid", blast.mFluidInputs[0].amount);
+            single(page, plates.pair.furnace.operations.get(0), blast.mOutputs[0].copy());
         }
         if (dust != null) {
             GTRecipe blast = dust.blast;
-            book.page("works.dust", bench)
+            Builder page = book.page("works.dust", bench)
                 .inputs(blast.mInputs[0].copy())
                 .circuit(1)
-                .outputs(blast.mOutputs[0].copy())
                 .related(furnace)
                 .line("heat", dust.pair.minimumHeat)
-                .line("select")
-                .timeFirstCost(blast.mDuration, blast.mEUt)
-                .line("out")
-                .end();
+                .line("select");
+            single(page, dust.pair.furnace.operations.get(0), blast.mOutputs[0].copy());
         }
         // Both verified routes end with the same freezer recipe. List that physical operation just once.
-        Contract pair = plates != null ? plates : dust;
-        if (pair == null) return;
-        GTRecipe cool = pair.cool;
-        book.page("works.freeze", bench)
+        Contract matched = plates != null ? plates : dust;
+        if (matched == null) return;
+        GTRecipe cool = matched.cool;
+        Builder freeze = book.page("works.freeze", bench)
             .inputs(cool.mInputs[0].copy())
-            .outputs(cool.mOutputs[0].copy())
             .related(freezer)
             .line("in")
-            .line("empty")
-            .timeFirstCost(cool.mDuration, cool.mEUt)
-            .line("out")
-            .end();
+            .line("empty");
+        single(freeze, matched.pair.freezer.operations.get(0), cool.mOutputs[0].copy());
         book.page("works.direct", bench)
             .transfer()
             .inputs(cool.mInputs[0].copy())
@@ -305,44 +291,6 @@ final class WorkshopPages {
             .line("stop")
             .line("relink")
             .line("keep")
-            .end();
-    }
-
-    private static void lotusPlan(GuideBook book, ItemStack bench, ItemStack furnace, ItemStack freezer) {
-        ItemStack output = gt(ItemList.Hatch_Output_Bus_LV, 1);
-        GuideBook.Builder plan = book.page("works.lotus", bench)
-            .operation()
-            .at(LotusShape.FURNACE.dx, 0, furnace)
-            .at(LotusShape.HOT_BUS.dx, 0, output)
-            .at(LotusShape.BENCH.dx, 0, bench)
-            .at(LotusShape.COOLING_INLET.dx, 0, gt(ItemList.Hatch_Input_Bus_LV, 1))
-            .at(LotusShape.FREEZER.dx, 0, freezer);
-        // The compulsory cold outlet is the sixth cell in the row. Only the seat below is optional.
-        plan.voxel(LotusShape.COLD_BUS.dx, 0, 0, output);
-        for (LotusShape.Cell cell : LotusShape.SEAT) {
-            ItemStack block;
-            switch (cell.part) {
-                case OUTPUT:
-                    block = output;
-                    break;
-                case HOT_SHELL:
-                    block = gt(ItemList.Casing_HeatProof, 1);
-                    break;
-                case COLD_SHELL:
-                    block = gt(ItemList.Casing_FrostProof, 1);
-                    break;
-                case FRAME:
-                    block = book.part("flytrap_frame");
-                    break;
-                default:
-                    throw new IllegalStateException("Unknown lotus seat " + cell.part);
-            }
-            plan.voxel(cell.x, cell.y, cell.z, block);
-        }
-        plan.line("control")
-            .line("hot")
-            .line("cold")
-            .line("out")
             .end();
     }
 

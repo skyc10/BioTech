@@ -121,16 +121,11 @@ final class RoutePanel {
             text(font, StatCollector.translateToLocal(card.page.titleKey()), 25, 7, 75, FONT, false);
             rect(103, 4, 28, 14, RouteHandler.onPath(mouse) ? 0xffffdb82 : 0xff9aefd4);
             text(font, PathHandler.label("map"), 104, 7, 26, INK, true);
-            text(
-                font,
-                label(
-                    card.page.kind.name()
-                        .toLowerCase(Locale.ROOT)),
-                135,
-                7,
-                26,
-                INK,
-                true);
+            if (card.machineButton) rect(134, 4, 28, 14, card.onMachine(mouse) ? 0xffffdb82 : 0xff9aefd4);
+            String badge = card.machineButton ? "machine"
+                : card.page.kind.name()
+                    .toLowerCase(Locale.ROOT);
+            text(font, label(badge), 135, 7, 26, INK, true);
             if (!card.page.layout.isEmpty()) {
                 int mid = 50 + card.padding / 2;
                 text(font, label("north"), 4, mid + 6, 32, INK, true);

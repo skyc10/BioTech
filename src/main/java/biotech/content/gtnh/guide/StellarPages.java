@@ -44,8 +44,9 @@ final class StellarPages {
             .end();
 
         book.page("stellar.salvage", fall)
-            .inputs(new ItemStack(Items.shears), fruit)
+            .inputs(fruit)
             .outputs(new ItemStack(Items.golden_apple))
+            .related(new ItemStack(Items.shears))
             .line("tool")
             .line("slot")
             .line("price", StellarRecipes.RECLAIM)
@@ -74,11 +75,21 @@ final class StellarPages {
 
         GuideBook.Builder gallery = book.page("stellar.ring", ring)
             .operation();
-        deck(book, gallery, Site.RING);
+        deck(book, gallery, Site.RING, true);
         gallery.line("place")
             .line("read")
             .line("north")
             .line("centre")
+            .end();
+
+        GuideBook.Builder rehearsal = book.page("stellar.rehearsal", ring)
+            .operation()
+            .localLayout();
+        deck(book, rehearsal, Site.RING, false);
+        rehearsal.line("air")
+            .line("main", ArkRecipes.IGNITION)
+            .line("backup", StellarRecipes.RESERVE)
+            .line("launch")
             .end();
 
         book.page("stellar.book", ring)
@@ -97,7 +108,7 @@ final class StellarPages {
             .at(0, 0, sea)
             .voxel(0, -1, 0, machine(MetaTileEntityIDs.ENERGY_HATCH_UMV))
             .at(Site.GARDEN.x - Site.SEA.x, Site.GARDEN.z - Site.SEA.z, garden);
-        deck(book, layout, Site.SEA);
+        deck(book, layout, Site.SEA, true);
         banks(layout, Site.SEA, fall);
         layout.line("place")
             .line("hatch")
@@ -134,12 +145,12 @@ final class StellarPages {
         }
     }
 
-    private static void deck(GuideBook book, GuideBook.Builder page, Site origin) {
+    private static void deck(GuideBook book, GuideBook.Builder page, Site origin, boolean installed) {
         page.at(Site.RING.x - origin.x, Site.RING.z - origin.z, book.part(Site.RING.name))
-            .at(Site.ARK.x - origin.x, Site.ARK.z - origin.z, book.part(Site.ARK.name))
             .at(Site.BRAIN.x - origin.x, Site.BRAIN.z - origin.z, book.part(Site.BRAIN.name))
             .voxel(Site.ARK.x - origin.x, -1, Site.ARK.z - origin.z, machine(MetaTileEntityIDs.ENERGY_HATCH_UMV))
             .voxel(Site.BRAIN.x - origin.x, -1, Site.BRAIN.z - origin.z, machine(MetaTileEntityIDs.ENERGY_HATCH_UIV));
+        if (installed) page.at(Site.ARK.x - origin.x, Site.ARK.z - origin.z, book.part(Site.ARK.name));
         for (LaunchPad pad : LaunchPad.BERTHS) {
             String id = pad.role.id;
             page.at(pad.x - origin.x, pad.z - origin.z, book.part(id.substring(id.indexOf(':') + 1)));

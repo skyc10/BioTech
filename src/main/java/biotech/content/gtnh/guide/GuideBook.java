@@ -36,6 +36,7 @@ public final class GuideBook {
 
     private final List<Page> pages = new ArrayList<>();
     private final Index machines = new Index(), uses = new Index(), results = new Index();
+    private final Index components = new Index(), runs = new Index();
 
     private GuideBook() {}
 
@@ -102,6 +103,33 @@ public final class GuideBook {
 
     public List<Page> recipes(ItemStack stack) {
         return Collections.unmodifiableList(results.lookup(stack));
+    }
+
+    /** Productive processes on this station only, without transfers, instructions or other stations' uses. */
+    public List<Page> processes(ItemStack stack) {
+        return Collections.unmodifiableList(runs.lookup(stack));
+    }
+
+    public boolean hasProcesses(ItemStack stack) {
+        return !runs.lookup(stack)
+            .isEmpty();
+    }
+
+    /** A component is physically placed away from the origin in at least one model, even on another layer. */
+    public boolean isComponent(ItemStack stack) {
+        return !components.lookup(stack)
+            .isEmpty();
+    }
+
+    /** Local diagrams first, then all other views that actually place this item and metadata. */
+    public List<Page> assemblies(ItemStack stack) {
+        List<Page> local = machines.lookup(stack);
+        List<Page> related = components.lookup(stack);
+        if (local.isEmpty()) return related.isEmpty() ? Collections.emptyList() : Collections.unmodifiableList(related);
+        Set<Page> found = new LinkedHashSet<>();
+        for (Page page : local) if (!page.model.isEmpty()) found.add(page);
+        found.addAll(related);
+        return Collections.unmodifiableList(new ArrayList<>(found));
     }
 
     /** Local diagrams only. A bus in another machine does not have a blueprint of its own. */
@@ -345,7 +373,7 @@ public final class GuideBook {
             return this;
         }
 
-        /** Several perspectives may show the same structure. Only the canonical view should index every component. */
+        /** Keep secondary views out of ordinary route usages. Assembly lookup still includes every perspective. */
         Builder localLayout() {
             localLayout = true;
             return this;
@@ -402,9 +430,13 @@ public final class GuideBook {
             pages.add(page);
             machines.include(page.station, page);
             uses.include(page.circuit, page);
-            if (!localLayout) for (Place place : page.model) uses.include(place.sample, page);
+            for (Place place : page.model) {
+                if (!localLayout) uses.include(place.sample, page);
+                if (place.east != 0 || place.up != 0 || place.south != 0) components.include(place.sample, page);
+            }
             for (ItemStack input : page.inputs) uses.include(input, page);
             for (ItemStack device : page.links) uses.include(device, page);
+            if (kind == Kind.PROCESS && !page.outputs.isEmpty()) runs.include(page.station, page);
             // Same-item transfer is never a way to make that item. It can still have a visible destination.
             if (kind != Kind.TRANSFER) for (ItemStack output : page.outputs) results.include(output, page);
         }

@@ -1,5 +1,7 @@
 package biotech.content.gtnh.guide;
 
+import java.util.function.Function;
+
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 
@@ -7,7 +9,6 @@ import biotech.content.gtnh.ark.ArkRecipes;
 import biotech.content.gtnh.lunar.LunarCatalog;
 import biotech.content.gtnh.lunar.LunarProgram;
 import biotech.content.plan.Era;
-import biotech.core.genesis.ark.LaunchPad;
 import biotech.integrations.cropsnh.Platina;
 import cpw.mods.fml.common.registry.GameRegistry;
 import gregtech.api.enums.ItemList;
@@ -20,9 +21,10 @@ final class ArkPages {
     private ArkPages() {}
 
     static void add(GuideBook book) {
+        ArkLayouts.add(book);
         lunar(book);
         home(book);
-        sail(book);
+        sail(book, book::part, ArkRecipes.wire(), new ItemStack(Items.golden_apple));
         pad(book);
         launch(book);
         equipment(book);
@@ -181,61 +183,41 @@ final class ArkPages {
             .end();
     }
 
-    private static void sail(GuideBook book) {
-        book.page("ark.sail", book.part("star_loom"))
+    /** A weave credits the team record once. Only growing a fruit delivers an inventory item. */
+    static void sail(GuideBook book, Function<String, ItemStack> part, ItemStack wire, ItemStack apple) {
+        ItemStack loom = part.apply("star_loom");
+        ItemStack tree = part.apply("dyson_tree");
+        book.page("ark.sail", loom)
             .operation()
             .line("seed")
             .line("home")
             .line("silver")
             .line("retry")
-            .related(book.part("golden_realm"), book.part("seed_atlas"))
+            .related(part.apply("golden_realm"), part.apply("seed_atlas"))
             .end();
 
-        book.page("ark.weave", book.part("star_loom"))
+        book.page("ark.weave", loom)
             .operation()
-            .inputs(book.part("moonfruit_silver"), wires())
-            .line("place")
+            .inputs(part.apply("moonfruit_silver"), wires(wire))
             .line("click")
             .line("cost", ArkRecipes.WIRE)
             .line("power", ArkRecipes.WEAVE)
-            .related(book.part("dyson_tree"))
+            .line("split", ArkRecipes.TREE_SECTIONS, ArkRecipes.SECTIONS)
+            .related(tree, part.apply("akashic_record"))
             .end();
 
-        book.page("ark.fruit", book.part("dyson_tree"))
-            .inputs(new ItemStack(Items.golden_apple))
-            .outputs(book.part("stellar_fruit"))
+        book.page("ark.fruit", tree)
+            .inputs(apple)
+            .outputs(part.apply("stellar_fruit"))
             .line("when")
-            .line("click")
+            .line("space")
             .line("power", ArkRecipes.GROW)
             .line("owner")
-            .related(book.part("star_loom"))
+            .related(loom, part.apply("cosmic_dish"))
             .end();
     }
 
     private static void pad(GuideBook book) {
-        GuideBook.Builder overview = book.page("ark.layout", book.part("myriad_brain"))
-            .operation();
-        deck(book, overview, 0, 1);
-        overview.line("view")
-            .line("north")
-            .line("middle")
-            .line("south")
-            .related(book.part("genesis_engine"))
-            .end();
-
-        for (LaunchPad berth : LaunchPad.BERTHS) {
-            String name = berthName(berth);
-            GuideBook.Builder location = book.page("ark." + name, book.part(name))
-                .operation()
-                .localLayout();
-            deck(book, location, berth.x, berth.z);
-            location.line("site")
-                .line("neighbor")
-                .line("rehearse")
-                .line("launch")
-                .end();
-        }
-
         book.page("ark.power", book.part("myriad_brain"))
             .operation()
             .line("sail", ArkRecipes.TREE_SECTIONS, ArkRecipes.SECTIONS)
@@ -273,15 +255,6 @@ final class ArkPages {
             .line("info")
             .line("click")
             .line("keep")
-            .end();
-
-        book.page("ark.budget", book.part("genesis_engine"))
-            .operation()
-            .line("site")
-            .line("click")
-            .line("power")
-            .line("next")
-            .related(book.part("myriad_brain"), book.part("life_ark"))
             .end();
 
         book.page("ark.launch", book.part("life_ark"))
@@ -323,25 +296,10 @@ final class ArkPages {
             .end();
     }
 
-    private static ItemStack wires() {
-        ItemStack unit = ArkRecipes.wire();
+    private static ItemStack wires(ItemStack unit) {
         if (unit == null || unit.getItem() == null || unit.stackSize != 1) return null;
         ItemStack bundle = unit.copy();
         bundle.stackSize = ArkRecipes.WIRE;
         return bundle;
-    }
-
-    private static String berthName(LaunchPad berth) {
-        String id = berth.role.id;
-        return id.substring(id.indexOf(':') + 1);
-    }
-
-    /** Show the ignition layer relative to the selected block. The north gap is air, both hatches are below. */
-    private static void deck(GuideBook book, GuideBook.Builder page, int originX, int originZ) {
-        page.at(-originX, -originZ, book.part("life_ark"))
-            .at(-originX, 1 - originZ, book.part("myriad_brain"));
-        for (LaunchPad berth : LaunchPad.BERTHS) {
-            page.at(berth.x - originX, berth.z - originZ, book.part(berthName(berth)));
-        }
     }
 }

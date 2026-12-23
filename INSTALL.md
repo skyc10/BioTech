@@ -1,6 +1,10 @@
 # BioTech · 无限演化　安装与上手
 
-**0.2.0-preview.3** · GTNH 2.9.3 · Minecraft 1.7.10
+**0.2.0-preview.4-chapter1.1** · GTNH 2.9.3 · Minecraft 1.7.10
+
+第一章「万物有种」加入四种野生植物、CropsNH 作物卡和团队图鉴。去湿草地找银丝草、树干找琥珀藤、潮湿洞穴找灯芯苔、海岸沙地找盐生芦。可制作线、藤胶梯、苔灯，并在 LV 阶段提盐。
+
+适用于 GTNH 2.9.3。请用新世界测试，客户端和服务端必须同版。尚未验证游戏内画面、旧档、多人联机及完整生存流程。
 
 这是非官方附属模组的公开预览版。请用独立实例和新世界体验。预览期间配方和存档格式可能变化，尚未验证长期存档与真人联机。
 
@@ -8,7 +12,7 @@
 
 1. 准备 GT New Horizons **2.9.3** 的 Java 17–26 发行版，建议使用 Java 21。先确认原包能正常启动。保留整合包原有模组和配置。
 2. 退出游戏并关闭测试服务器。备份原实例和世界，在副本中操作。将副本里其他版本的 BioTech 移到实例外。
-3. 解压 `BioTech-0.2.0-preview.3.zip`。只将 `mods/biotech-0.2.0-preview.3.jar` 放入该实例的 `mods` 目录，确保只有一份。不要把整个 ZIP 放进去，也不要再套一层 `mods`。
+3. 解压 `BioTech-0.2.0-preview.4-chapter1.1.zip`。只将 `mods/biotech-0.2.0-preview.4-chapter1.1.jar` 放入该实例的 `mods` 目录，确保只有一份。不要把整个 ZIP 放进去，也不要再套一层 `mods`。
 4. 单人只装在客户端。联机时，服务端与所有客户端各装同一份 JAR。无需额外的界面库、建筑工具或配置文件。
 5. 启动后在主菜单的 **Mods** 中确认 BioTech 版本。进入新世界，在聊天栏输入 `/biobook`，用 `/biobook path` 查看团队下一步。输入 `/biobook EV en` 可直接翻到英文 EV 手册。
 
@@ -25,7 +29,7 @@
 
 **转一转模型**　左键拖动旋转，滚轮缩放，Shift 加滚轮切层，右键复位。「备料」列出图中部件，点部件查配方。在备料列表里直接滚轮切层。
 
-**看到工序却没看到图？** 先确认装的是 `0.2.0-preview.3`。自定义标签排序可能改变首屏，可手选「BioTech · 立体装配」或点工序页的「3D」。没有本机图的工位会先显示工序。改过键位时，用 NEI 实际绑定的配方键和用途键。
+**看到工序却没看到图？** 先确认装的是 `0.2.0-preview.4-chapter1.1`。自定义标签排序可能改变首屏，可手选「BioTech · 立体装配」或点工序页的「3D」。没有本机图的工位会先显示工序。改过键位时，用 NEI 实际绑定的配方键和用途键。
 
 ## 双生莲的图怎么读
 
@@ -78,7 +82,7 @@
 
 ## Quick install
 
-Use a fresh GTNH 2.9.3 instance for Minecraft 1.7.10 and back up your worlds. Extract the ZIP and copy only `biotech-0.2.0-preview.3.jar` into `mods`. For multiplayer, install the same JAR on the server and each client. Start a new world and type `/biobook path en` for your next objective or `/biobook EV en` for the flytrap guide. This is an unofficial early preview. Long-term saves and multiplayer have not been verified.
+Use a fresh GTNH 2.9.3 instance for Minecraft 1.7.10 and back up your worlds. Extract the ZIP and copy only `biotech-0.2.0-preview.4-chapter1.1.jar` into `mods`. For multiplayer, install the same JAR on the server and each client. Start a new world and type `/biobook path en` for your next objective or `/biobook EV en` for the flytrap guide. This is an unofficial early preview. Long-term saves and multiplayer have not been verified.
 
 Search for **Twin Lotus** in NEI. Hover over the controller and hold **Shift** for setup or **Alt** for operating limits. Release both, then press **R** for crafting or **U** for uses. If a local model is available, look for **BioTech · 3D Assembly**. Drag to rotate, scroll to zoom, Shift-scroll to change layers and right-click to reset. Hover over the controller in the model and press **U** again for operating steps.
 
@@ -88,4 +92,4 @@ The Twin Lotus diagram shows six required front-row blocks and an optional base 
 
 BioTech 自有代码采用 GPL-3.0-or-later。许可和声明见 JAR 内的 `META-INF/biotech`。同版源码可在 GitHub 的 skyc10/BioTech 发布页下载。
 
-Corresponding source is available in the same release as `BioTech-0.2.0-preview.3-source.zip`. The game and third-party mods are distributed separately.
+Corresponding source is available in the same release as `BioTech-0.2.0-preview.4-chapter1.1-source.zip`. The game and third-party mods are distributed separately.

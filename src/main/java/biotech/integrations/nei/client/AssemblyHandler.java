@@ -7,11 +7,13 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.inventory.Container;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 
 import biotech.content.gtnh.guide.GuideBook;
 import biotech.content.gtnh.guide.GuideBook.Page;
+import biotech.platform.gtnh.BioTech;
 import biotech.platform.gtnh.Works;
 import codechicken.nei.PositionedStack;
 import codechicken.nei.recipe.GuiCraftingRecipe;
@@ -79,7 +81,7 @@ public final class AssemblyHandler extends TemplateRecipeHandler {
         if (!ID.equals(id) && !"all".equals(id)) return;
         for (Page page : index.all()) {
             if (!page.model.isEmpty() && (query.length == 0 || page.id.equals(query[0])))
-                arecipes.add(new View(page, false));
+                arecipes.add(new View(page, false, null));
         }
     }
 
@@ -91,18 +93,22 @@ public final class AssemblyHandler extends TemplateRecipeHandler {
 
     @Override
     public void loadUsageRecipes(ItemStack input) {
-        ItemStack station = Works.device(input);
-        if (!index.hasStation(station)) return;
-        // GuideBook lists this station's pages first. A component of a different layout may have no model
-        // of its own. Leave those diagrams accessible without promoting them over the local operating steps.
+        ItemStack sample = Works.device(input);
+        // Components such as GT hatches have no local diagram. Keep their associated blueprints separate
+        // from the normal operation order, and do not infer placement from ingredients or related links.
         boolean local = false;
-        for (Page page : index.usages(station)) {
-            if (page.model.isEmpty()) continue;
-            boolean sameStation = station.isItemEqual(page.station());
+        for (Page page : index.assemblies(sample)) {
+            boolean sameStation = sample.isItemEqual(page.station());
             local |= sameStation;
-            arecipes.add(new View(page, sameStation));
+            arecipes.add(new View(page, sameStation, sameStation ? null : sample));
         }
-        relatedOnly = !local && !arecipes.isEmpty();
+        relatedOnly = !local && !arecipes.isEmpty() && !promotePart(sample);
+    }
+
+    /** Prioritise our building parts, never foreign usages or a device's own instructions. */
+    private boolean promotePart(ItemStack sample) {
+        String name = Item.itemRegistry.getNameForObject(sample.getItem());
+        return name != null && name.startsWith(BioTech.ID + ":") && !index.hasStation(sample);
     }
 
     @Override
@@ -199,10 +205,12 @@ public final class AssemblyHandler extends TemplateRecipeHandler {
 
         private final Page page;
         private final boolean localQuery;
+        private final ItemStack component;
         private final List<PositionedStack> station;
         private AssemblyPanel panel;
 
-        View(Page page, boolean localQuery) {
+        View(Page page, boolean localQuery, ItemStack component) {
+            this.component = ItemStack.copyItemStack(component);
             this.page = page;
             this.localQuery = localQuery;
             station = Collections.singletonList(new PositionedStack(page.station(), 4, 3, false));
@@ -210,7 +218,7 @@ public final class AssemblyHandler extends TemplateRecipeHandler {
 
         /** NEI creates recipe views on worker threads. Keep renderer construction and input on the GUI thread. */
         AssemblyPanel panel() {
-            if (panel == null) panel = new AssemblyPanel(page);
+            if (panel == null) panel = new AssemblyPanel(page, component);
             return panel;
         }
 

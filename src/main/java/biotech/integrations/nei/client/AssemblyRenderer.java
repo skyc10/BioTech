@@ -37,7 +37,8 @@ final class AssemblyRenderer {
         order.sort(Comparator.comparingDouble(camera::depth));
     }
 
-    void draw(int[][] cells, AssemblyCamera camera, int x, int y, double yaw, double pitch, int selected) {
+    void draw(int[][] cells, AssemblyCamera camera, int x, int y, double yaw, double pitch, int selected,
+        List<Integer> matches) {
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
         GL11.glPushMatrix();
         try {
@@ -81,7 +82,7 @@ final class AssemblyRenderer {
                     GL11.glPopMatrix();
                 }
             }
-            if (selected >= 0) outline(cells[selected]);
+            if (selected >= 0 || !matches.isEmpty()) outline(cells, selected, matches);
         } finally {
             GL11.glPopMatrix();
             GL11.glPopAttrib();
@@ -99,29 +100,38 @@ final class AssemblyRenderer {
         GL11.glEnable(id);
     }
 
-    private void outline(int[] p) {
-        GL11.glTranslated(p[0], p[1], p[2]);
+    private void outline(int[][] cells, int selected, List<Integer> matches) {
         GL11.glDisable(GL11.GL_LIGHTING);
         GL11.glDisable(GL11.GL_TEXTURE_2D);
-        GL11.glDisable(GL11.GL_DEPTH_TEST);
+        // Keep dense casing grids legible by hiding rear edges. A single port remains visible through the shell.
+        if (selected >= 0 || matches.size() == 1) GL11.glDisable(GL11.GL_DEPTH_TEST);
+        GL11.glDepthMask(false);
         GL11.glLineWidth(1.5F);
         GL11.glColor4f(1, 0.86F, 0.38F, 1);
         GL11.glBegin(GL11.GL_LINES);
         try {
-            for (int i = 0; i < 8; i++) {
-                for (int mask = 1; mask <= 4; mask <<= 1) {
-                    if ((i & mask) == 0) {
-                        corner(i);
-                        corner(i | mask);
-                    }
-                }
-            }
+            if (selected >= 0) box(cells[selected]);
+            else for (int index : matches) box(cells[index]);
         } finally {
             GL11.glEnd();
         }
     }
 
-    private void corner(int bits) {
-        GL11.glVertex3f((bits & 1) - 0.5F, ((bits >> 1) & 1) - 0.5F, ((bits >> 2) & 1) - 0.5F);
+    private void box(int[] cell) {
+        for (int i = 0; i < 8; i++) {
+            for (int mask = 1; mask <= 4; mask <<= 1) {
+                if ((i & mask) == 0) {
+                    corner(cell, i);
+                    corner(cell, i | mask);
+                }
+            }
+        }
+    }
+
+    private void corner(int[] cell, int bits) {
+        GL11.glVertex3f(
+            cell[0] + (bits & 1) - 0.5F,
+            cell[1] + ((bits >> 1) & 1) - 0.5F,
+            cell[2] + ((bits >> 2) & 1) - 0.5F);
     }
 }

@@ -21,6 +21,7 @@ import biotech.content.gtnh.platinum.PlatinumRecipes;
 import biotech.content.gtnh.swarm.SwarmRecipes;
 import biotech.content.plan.StudyPlan;
 import biotech.integrations.cropsnh.Platina;
+import biotech.integrations.cropsnh.SilverthreadCard;
 import biotech.integrations.nei.client.NEIBioTechConfig;
 import biotech.integrations.structurepreview.FlytrapPreview;
 import biotech.platform.gtnh.archipelago.SkyMedusa;
@@ -35,6 +36,10 @@ import biotech.platform.gtnh.construction.SitePorts;
 import biotech.platform.gtnh.construction.SiteProjectionPacket;
 import biotech.platform.gtnh.construction.SiteTile;
 import biotech.platform.gtnh.corridor.CorridorStation;
+import biotech.platform.gtnh.farm.Ambervine;
+import biotech.platform.gtnh.farm.LanternMoss;
+import biotech.platform.gtnh.farm.SaltReed;
+import biotech.platform.gtnh.farm.Silverthread;
 import biotech.platform.gtnh.lotus.LotusStation;
 import biotech.platform.gtnh.lunar.LunarStation;
 import biotech.platform.gtnh.machine.ShiftManager;
@@ -86,6 +91,12 @@ public final class BioTech {
             .bus()
             .register(harvest);
         Works.register(event.getSide());
+        Silverthread.register();
+        Ambervine.register();
+        if (event.getSide()
+            .isClient()) registerVines();
+        LanternMoss.register();
+        SaltReed.register();
         TidalModule.register();
         SwarmLine.register();
         ShiftManager.register();
@@ -118,6 +129,11 @@ public final class BioTech {
         LOG.info("Registered {}:{} on {}", ID, FRAME, event.getSide());
     }
 
+    @SideOnly(Side.CLIENT)
+    private static void registerVines() {
+        biotech.platform.gtnh.client.VineRenderer.register();
+    }
+
     private static Block register(String key, Block block) {
         block.setBlockName(ID + "." + key)
             .setBlockTextureName(ID + ":" + key)
@@ -132,6 +148,11 @@ public final class BioTech {
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
         Works.recipes();
+        Silverthread.recipes();
+        Ambervine.recipes();
+        LanternMoss.recipes();
+        SaltReed.recipes();
+        if (Loader.isModLoaded("cropsnh")) SilverthreadCard.install();
         TidalModule.recipes();
         PlatinumRecipes.register();
         SwarmRecipes.register();

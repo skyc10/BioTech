@@ -52,6 +52,9 @@ final class AssemblyPanel {
     private static final int INK = 0xff173335, PAPER = 0xffeff5ef, MINT = 0xff96ebcf, GOLD = 0xffffdb82;
     private final Page page;
     private final String layoutDevice;
+    private final boolean recipes;
+    private final ItemStack component;
+    private final List<Integer> matches = new ArrayList<>();
     private final int[] levels;
     private final AssemblyRenderer renderer = new AssemblyRenderer();
     private final AssemblyParts parts = new AssemblyParts();
@@ -66,7 +69,8 @@ final class AssemblyPanel {
     private Point drag;
     private boolean unavailable, listing;
 
-    AssemblyPanel(Page page) {
+    AssemblyPanel(Page page, ItemStack component) {
+        this.component = component;
         this.page = page;
         levels = page.model.stream()
             .mapToInt(p -> p.up)
@@ -74,6 +78,7 @@ final class AssemblyPanel {
             .sorted()
             .toArray();
         ItemStack station = page.station();
+        recipes = NEIBioTechConfig.hasProcesses(station);
         PathDevices directory = NEIBioTechConfig.devices();
         String key = directory == null ? null : directory.key(station);
         boolean hasLayout = false;
@@ -127,8 +132,14 @@ final class AssemblyPanel {
 
     private String position(Place place) {
         String offset = "X " + signed(place.east) + "   Y " + signed(place.up) + "   Z " + signed(place.south);
-        if (lotus()) offset = StatCollector.translateToLocal(
-            place.up == 0 ? "biotech.card.lotus.line" : "biotech.card.lotus.seat") + "  " + offset;
+        if (lotus()) {
+            if (place.up == 0 && place.south == 0
+                && place.east >= LotusShape.FURNACE.dx
+                && place.east <= LotusShape.COLD_BUS.dx)
+                offset = StatCollector.translateToLocal("biotech.card.lotus.line") + "  " + offset;
+            else if (place.up <= -2 || (place.up == -1 && place.east == 0 && place.south == 0))
+                offset = StatCollector.translateToLocal("biotech.card.lotus.seat") + "  " + offset;
+        }
         if ("sift.ports".equals(page.id)) {
             for (FlytrapShape.Cell cell : FlytrapShape.cells(Facing.SOUTH)) {
                 if (cell.dx == place.east && cell.dy == place.up && cell.dz == place.south) {
@@ -161,10 +172,13 @@ final class AssemblyPanel {
         layer = Math.floorMod(value, levels.length + 1);
         visible.clear();
         pieces.clear();
+        matches.clear();
         for (Place place : page.model) {
             if (layer != 0 && place.up != levels[layer - 1]) continue;
             visible.add(place);
-            pieces.add(place.stack());
+            ItemStack piece = place.stack();
+            if (component != null && component.isItemEqual(piece)) matches.add(pieces.size());
+            pieces.add(piece);
         }
         centers = new int[visible.size()][];
         for (int i = 0; i < visible.size(); i++) {
@@ -192,6 +206,8 @@ final class AssemblyPanel {
     }
 
     boolean click(Point p, int button) {
+        if (button == 0 && button(p, 121, 160, 40) && recipes && !listing)
+            return MachineRecipeHandler.open(page.station());
         if (button == 0 && button(p, 121, 160, 40) || button == 1 && overModel(p)) {
             reset();
             return true;
@@ -285,7 +301,7 @@ final class AssemblyPanel {
             parts.draw(mouse);
         } else if (!unavailable) {
             try {
-                renderer.draw(centers, camera, CX, CY, yaw, pitch, hit);
+                renderer.draw(centers, camera, CX, CY, yaw, pitch, hit, matches);
             } catch (RuntimeException | LinkageError error) {
                 unavailable = true;
                 hit = -1;
@@ -307,7 +323,18 @@ final class AssemblyPanel {
             if (layoutDevice != null) control(font, mouse, 86, 4, 33, PathQuoteScreen.label("layout"));
             control(font, mouse, 121, 4, 40, listing ? "3D" : label("supplies"));
             if (!listing && unavailable) text(font, label("drawError"), 4, CY - 4, 158, GOLD, true);
-            if (!listing && hit < 0) {
+            if (!listing && hit < 0 && component != null) {
+                text(
+                    font,
+                    page.station()
+                        .getDisplayName(),
+                    5,
+                    134,
+                    156,
+                    INK,
+                    true);
+                text(font, component.getDisplayName() + " × " + matches.size(), 5, 146, 156, INK, true);
+            } else if (!listing && hit < 0) {
                 text(
                     font,
                     lotus() ? StatCollector.translateToLocal("biotech.card.lotus.flow") : label("position"),
@@ -344,10 +371,12 @@ final class AssemblyPanel {
             }
             String level = layer == 0 ? label("all") : "Y " + signed(levels[layer - 1]);
             text(font, level + "  " + visible.size() + "/" + page.model.size(), 27, 163, 66, INK, true);
-            control(font, mouse, 121, 160, 40, label("reset"));
+            boolean link = recipes && !listing;
+            control(font, mouse, 121, 160, 40, label(link ? "machine" : "reset"));
             String hint = listing ? (layered ? "countLayer" : "countAll") : (layered ? "layers" : "rotate");
             String scale = listing || camera.zoom == Zoom.FIT ? "" : Math.round(camera.zoom.factor * 100) + "%  ";
-            text(font, scale + label(hint), 4, 178, 158, INK, true);
+            String help = link && button(mouse, 121, 160, 40) ? label("openMachine") : scale + label(hint);
+            text(font, help, 4, 178, 158, INK, true);
         } finally {
             GL11.glPopAttrib();
         }

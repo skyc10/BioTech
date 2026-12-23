@@ -65,18 +65,7 @@ final class HabitatPages {
                 .related(cathedral)
                 .end();
         }
-        GuideBook.Builder field = book.page("habitat.field", cathedral)
-            .operation()
-            .at(0, 0, cathedral)
-            .at(0, HabitatPlan.BED_NORTH, book.part("eden"));
-        ItemStack soil = new ItemStack(Blocks.farmland);
-        if (GuideBook.exists(soil)) {
-            for (int i = 0; i < EdenCrop.PLANTS; i++) {
-                field.voxel(HabitatPlan.east(i), -1, HabitatPlan.south(i), soil);
-            }
-        }
-        field.voxel(HabitatPlan.east(0), 2, HabitatPlan.south(0), new ItemStack(Blocks.glowstone))
-            .line("north")
+        field(book, "habitat.field", cathedral).line("north")
             .line("east")
             .line("light", EdenCrop.LIGHT)
             .line("sky")
@@ -97,5 +86,27 @@ final class HabitatPages {
             .line("dim")
             .line("check")
             .end();
+        field(book, "habitat.harvest", cathedral).localLayout()
+            .at(0, HabitatPlan.BED_NORTH - 1, book.part("solar_field"))
+            .voxel(0, -1, HabitatPlan.BED_NORTH, ItemList.Hatch_Energy_HV.get(1))
+            .line("scan")
+            .line("power", EdenCrop.EU_PER_BED)
+            .line("pack", EdenCrop.PLANTS, EdenCrop.FREE_SLOTS)
+            .line("collect")
+            .end();
+    }
+
+    private static GuideBook.Builder field(GuideBook book, String id, ItemStack cathedral) {
+        GuideBook.Builder field = book.page(id, cathedral)
+            .operation()
+            .at(0, 0, cathedral)
+            .at(0, HabitatPlan.BED_NORTH, book.part("eden"));
+        ItemStack soil = new ItemStack(Blocks.farmland);
+        if (GuideBook.exists(soil)) {
+            for (int i = 0; i < EdenCrop.PLANTS; i++) {
+                field.voxel(HabitatPlan.east(i), -1, HabitatPlan.south(i), soil);
+            }
+        }
+        return field.voxel(HabitatPlan.east(0), 2, HabitatPlan.south(0), new ItemStack(Blocks.glowstone));
     }
 }
